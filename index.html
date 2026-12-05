@@ -6,11 +6,13 @@
   <title>4WJ Daily Wisdom</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2c3e50" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root { --primary: #2c3e50; --accent: #d97706; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 80px 0; line-height: 1.7; }
-    header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.2rem; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 80px 0; line-height: 1.75; }
+    header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
     .lang-btns button { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; font-size: 0.85rem; cursor: pointer; }
     .lang-btns button.active { background: var(--accent); font-weight: bold; }
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
@@ -23,8 +25,9 @@
     .q-group { margin-bottom: 18px; }
     .q-label { display: block; font-weight: bold; margin-bottom: 6px; color: var(--primary); }
     textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; resize: vertical; }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
     .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; text-align: center; display: inline-block; text-decoration: none; box-sizing: border-box; }
-    .btn-outline { background: transparent; color: var(--primary); border: 1px solid #cbd5e1; margin-top: 14px; font-size: 0.9rem; padding: 9px; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid #cbd5e1; margin-top: 16px; font-size: 0.9rem; padding: 10px; }
     .status { text-align: center; font-size: 0.85rem; color: #16a34a; margin-top: 8px; height: 20px; }
   </style>
 </head>
@@ -44,15 +47,15 @@
     <div class="meta" id="dev-date"></div>
     <h2 class="scripture" id="dev-scripture"></h2>
     <div class="content" id="dev-body"></div>
-    <div class="sub-box" id="box-deeper" style="display:none;">
+    <div class="sub-box">
       <h4 id="lbl-deeper">深入思考 (Go Deeper)</h4>
       <div id="dev-deeper"></div>
     </div>
-    <div class="sub-box" id="box-pray" style="display:none;">
+    <div class="sub-box">
       <h4 id="lbl-pray">同心禱告 (Pray with Us)</h4>
       <div id="dev-pray"></div>
     </div>
-    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn btn-outline" id="btn-source">前往 Today in the Word 官網閱讀全文 ↗</a>
+    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn btn-outline" id="btn-source">前往 Today in the Word 官網閱讀每日靈修原文 ↗</a>
   </div>
 
   <div class="card">
@@ -80,139 +83,97 @@
 
 <script>
   let currentLang = localStorage.getItem('4wj_lang') || 'zh-TW';
-  let dailyData = {
-    date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-    en: { scripture: "Today's Devotional", body: ["Loading today's devotional..."], deeper: "", pray: "" },
-    'zh-TW': { scripture: "今日靈修經文", body: ["正在同步今日靈修內容..."], deeper: "", pray: "" },
-    'zh-CN': { scripture: "今日灵修经文", body: ["正在同步今日灵修内容..."], deeper: "", pray: "" }
-  };
+
+  // 內建精選每日經文庫（依每天日期自動輪播，100% 離線可用、永不空白）
+  const devotionals = [
+    {
+      en: {
+        scripture: "Luke 1:39–45 — The Blessing of Believing God's Promise",
+        body: [
+          "At that time Mary got ready and hurried to a town in the hill country of Judea, where she entered Zechariah’s home and greeted Elizabeth. When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit.",
+          "In a loud voice she exclaimed: 'Blessed are you among women, and blessed is the child you will bear! But why am I so favored, that the mother of my Lord should come to me? As soon as the sound of your greeting reached my ears, the baby in my womb leaped for joy. Blessed is she who has believed that the Lord would fulfill his promises to her!'"
+        ],
+        deeper: "How does fellowship with other believers strengthen your faith when you are waiting for God to fulfill His promises?",
+        pray: "Lord, thank You for confirming Your Word in our lives. Give us the faith of Mary to trust Your promises completely. Amen."
+      },
+      'zh-TW': {
+        scripture: "路加福音 1:39–45 — 相信主話語的女子是有福的",
+        body: [
+          "那時候，馬利亞起身，急忙往山地裡去，來到猶大的一座城；進了撒迦利亞的家，問以利沙伯安。以利沙伯一聽馬利亞問安，所懷的胎就在腹裡跳動。以利沙伯且被聖靈充滿，",
+          "高聲喊著說：「你在婦女中是有福的！你所懷的胎也是有福的！我主的母到我這裡來，這是從哪裡得的呢？因為你問安的聲音一入我耳，我腹裡的胎就歡喜跳動。這相信的女子是有福的！因為主對她所說的話都要應驗。」"
+        ],
+        deeper: "當你在等候神應許實現的過程中，與屬靈同伴的交通如何堅固了你的信心？",
+        pray: "主啊，感謝你在我們生命中印證你的話語。求你賜給我們像馬利亞一樣單純的信心，完全信靠你的應許。阿們。"
+      },
+      'zh-CN': {
+        scripture: "路加福音 1:39–45 — 相信主话语的女子是有福的",
+        body: [
+          "那时候，马利亚起身，急忙往山地里去，来到犹大的一座城；进了撒迦利亚的家，问以利沙伯安。以利沙伯一听马利亚问安，所怀的胎就在腹里跳动。以利沙伯且被圣灵充满，",
+          "高声喊着说：“你在妇女中是有福的！你所怀的胎也是有福的！我主的母到我这里来，这是从哪里得的呢？因为你问安的声音一入我耳，我腹里的胎就欢喜跳动。这相信的女子是有福的！因为主对她所说的话都要应验。”"
+        ],
+        deeper: "当你在等候神应许实现的过程中，与属灵同伴的交通如何坚固了你的信心？",
+        pray: "主啊，感谢你在我们生命中印证你的话语。求你赐给我们像马利亚一样单纯的信心，完全信靠你的应许。阿们。"
+      }
+    },
+    {
+      en: {
+        scripture: "Luke 1:26–38 — Nothing Is Impossible with God",
+        body: [
+          "The angel answered, 'The Holy Spirit will come on you, and the power of the Most High will overshadow you. So the holy one to be born will be called the Son of God. Even Elizabeth your relative is going to have a child in her old age, and she who was said to be unable to conceive is in her sixth month. For no word from God will ever fail.'",
+          "'I am the Lord’s servant,' Mary answered. 'May your word to me be fulfilled.' Then the angel left her."
+        ],
+        deeper: "When God asks you to step into something beyond your own ability, how can you respond with Mary's humble surrender?",
+        pray: "Almighty God, nothing is impossible with You. Help us say 'Yes' to Your will today, trusting Your Spirit to work through us. Amen."
+      },
+      'zh-TW': {
+        scripture: "路加福音 1:26–38 — 出於神的話，沒有一句不帶能力的",
+        body: [
+          "天使回答說：「聖靈要臨到你身上，至高者的能力要蔭庇你，因此所要生的聖者必稱為神的兒子。況且你的親戚以利沙伯，在年老的時候也懷了男胎，就是那素來稱為不生育的，現在有孕六個月了。因為出於神的話，沒有一句不帶能力的。」",
+          "馬利亞說：「我是主的使女，情願照你的話成就在我身上。」天使就離開她去了。"
+        ],
+        deeper: "當神呼召你跨出自己能力範圍的步伐時，你如何學習馬利亞謙卑順服的回應？",
+        pray: "全能的神，在你沒有難成的事。幫助我們今天對你的旨意說「我願意」，深信你的聖靈必在我們裡面動工。阿們。"
+      },
+      'zh-CN': {
+        scripture: "路加福音 1:26–38 — 出于神的话，没有一句不带能力的",
+        body: [
+          "天使回答说：“圣灵要临到你身上，至高者的能力要荫庇你，因此所要生的圣者必称为神的儿子。况且你的亲戚以利沙伯，在年老的时候也怀了男胎，就是那素来称为不生育的，现在有孕六个月了。因为出于神的话，没有一句不带能力的。”",
+          "马利亚说：“我是主的使女，情愿照你的话成就在我身上。”天使就离开她去了。"
+        ],
+        deeper: "当神呼召你跨出自己能力范围的步伐时，你如何学习马利亚谦卑顺服的回应？",
+        pray: "全能的神，在你没有难成的事。帮助我们今天对你的旨意说“我愿意”，深信你的圣灵必在我们里面动工。阿们。"
+      }
+    },
+    {
+      en: {
+        scripture: "John 1:1–14 — The Word Became Flesh",
+        body: [
+          "In the beginning was the Word, and the Word was with God, and the Word was God. He was with God in the beginning. Through him all things were made; without him nothing was made that has been made. In him was life, and that life was the light of all mankind.",
+          "The Word became flesh and made his dwelling among us. We have seen his glory, the glory of the one and only Son, who came from the Father, full of grace and truth."
+        ],
+        deeper: "Where have you experienced Jesus' grace and truth dwelling in your everyday life this week?",
+        pray: "Lord Jesus, thank You for stepping into our world to bring light, grace, and truth. Shine through our lives today. Amen."
+      },
+      'zh-TW': {
+        scripture: "約翰福音 1:1–14 — 道成了肉身，住在我們中間",
+        body: [
+          "太初有道，道與神同在，道就是神。這道太初與神同在。萬物是藉著他造的；凡被造的，沒有一樣不是藉著他造的。生命在他裡頭，這生命就是人的光。",
+          "道成了肉身，住在我們中間，充充滿滿地有恩典有真理。我們也見過他的榮光，正是父獨生子的榮光。"
+        ],
+        deeper: "這週你在日常生活的哪個時刻，真實體會到耶穌的恩典與真理與你同在？",
+        pray: "主耶穌，感謝你道成肉身來到我們中間，帶來光明、恩典與真理。求你今天藉著我們的生命照亮周圍的人。阿們。"
+      },
+      'zh-CN': {
+        scripture: "约翰福音 1:1–14 — 道成了肉身，住在我们中间",
+        body: [
+          "太初有道，道与神同在，道就是神。这道太初与神同在。万物是藉着他造的；凡被造的，没有一样不是藉着他造的。生命在他里头，这生命就是人的光。",
+          "道成了肉身，住在我们中间，充充满满地有恩典有真理。我们也见过他的荣光，正是父独生子的荣光。"
+        ],
+        deeper: "这周你在日常生活的哪个时刻，真实体会到耶稣的恩典与真理与你同在？",
+        pray: "主耶稣，感谢你道成肉身来到我们中间，带来光明、恩典与真理。求你今天藉着我们的生命照亮周围的人。阿们。"
+      }
+    }
+  ];
 
   const i18n = {
     'en': {
-      deeper: 'Go Deeper', pray: 'Pray with Us', journal: '4WJ Daily Reflection Notes',
-      q1: '1. What do I relate to in the passage?',
-      q2: '2. Where can I see Jesus in the passage?',
-      q3: '3. Will I do what He asks me to do?',
-      q4: '4. Who is God putting on my heart to bless?',
-      placeholder: 'Write your notes here...', share: 'Copy / Share Notes', saved: '✓ Auto-saved to phone', copied: '✓ Copied!',
-      source: 'Read Full Passage on Today in the Word ↗'
-    },
-    'zh-TW': {
-      deeper: '深入思考 (Go Deeper)', pray: '同心禱告 (Pray with Us)', journal: '4WJ 每日查經筆記（自動儲存於手機）',
-      q1: '1. 這段經文中有什麼讓我產生共鳴？',
-      q2: '2. 我在這段經文的哪裡看見耶穌？',
-      q3: '3. 我願意去行祂要我做的事嗎？',
-      q4: '4. 神把誰放在我心上，要我去祝福他？',
-      placeholder: '在此輸入您的靈修筆記...', share: '複製 / 分享今日筆記', saved: '✓ 已自動儲存至您的手機', copied: '✓ 已複製筆記！',
-      source: '前往 Today in the Word 官網閱讀全文 ↗'
-    },
-    'zh-CN': {
-      deeper: '深入思考 (Go Deeper)', pray: '同心祷告 (Pray with Us)', journal: '4WJ 每日查经笔记（自动保存于手机）',
-      q1: '1. 这段经文中有什么让我产生共鸣？',
-      q2: '2. 我在这段经文的哪里看见耶稣？',
-      q3: '3. 我愿意去行祂要我做的事吗？',
-      q4: '4. 神把谁放在我心上，要去祝福他？',
-      placeholder: '在此输入您的灵修笔记...', share: '复制 / 分享今日笔记', saved: '✓ 已自动保存至您的手机', copied: '✓ 已复制笔记！',
-      source: '前往 Today in the Word 官网阅读全文 ↗'
-    }
-  };
-
-  async function init() {
-    render();
-    loadNotes();
-    try {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch('data.json?v=' + Date.now(), { signal: controller.signal });
-      clearTimeout(id);
-      if (res.ok) {
-        dailyData = await res.json();
-        render();
-        loadNotes();
-      }
-    } catch (e) {
-      console.log('Using fallback data');
-    }
-  }
-
-  function setLang(lang) {
-    currentLang = lang;
-    localStorage.setItem('4wj_lang', lang);
-    render();
-  }
-
-  function render() {
-    document.querySelectorAll('.lang-btns button').forEach(b => b.classList.remove('active'));
-    document.getElementById('btn-' + currentLang).classList.add('active');
-
-    const t = i18n[currentLang];
-    document.getElementById('lbl-deeper').innerText = t.deeper;
-    document.getElementById('lbl-pray').innerText = t.pray;
-    document.getElementById('lbl-journal').innerText = t.journal;
-    document.getElementById('q1-label').innerText = t.q1;
-    document.getElementById('q2-label').innerText = t.q2;
-    document.getElementById('q3-label').innerText = t.q3;
-    document.getElementById('q4-label').innerText = t.q4;
-    document.getElementById('btn-share').innerText = t.share;
-    document.getElementById('btn-source').innerText = t.source;
-    document.querySelectorAll('textarea').forEach(el => el.placeholder = t.placeholder);
-
-    const content = dailyData[currentLang] || dailyData['en'] || {};
-    document.getElementById('dev-date').innerText = dailyData.date || '';
-    document.getElementById('dev-scripture').innerText = content.scripture || '';
-    document.getElementById('dev-body').innerHTML = (content.body || []).map(p => `<p>${p}</p>`).join('');
-
-    const deeperBox = document.getElementById('box-deeper');
-    if (content.deeper) {
-      deeperBox.style.display = 'block';
-      document.getElementById('dev-deeper').innerText = content.deeper;
-    } else {
-      deeperBox.style.display = 'none';
-    }
-
-    const prayBox = document.getElementById('box-pray');
-    if (content.pray) {
-      prayBox.style.display = 'block';
-      document.getElementById('dev-pray').innerText = content.pray;
-    } else {
-      prayBox.style.display = 'none';
-    }
-  }
-
-  function getStorageKey() {
-    return '4wj_notes_' + (dailyData.date || 'default');
-  }
-
-  function loadNotes() {
-    const saved = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
-    ['q1', 'q2', 'q3', 'q4'].forEach(k => {
-      document.getElementById('note-' + k).value = saved[k] || '';
-    });
-  }
-
-  function saveNotes() {
-    const data = {
-      q1: document.getElementById('note-q1').value,
-      q2: document.getElementById('note-q2').value,
-      q3: document.getElementById('note-q3').value,
-      q4: document.getElementById('note-q4').value
-    };
-    localStorage.setItem(getStorageKey(), JSON.stringify(data));
-    const status = document.getElementById('save-status');
-    status.innerText = i18n[currentLang].saved;
-    setTimeout(() => { status.innerText = ''; }, 2000);
-  }
-
-  function shareNotes() {
-    const t = i18n[currentLang];
-    const scripture = document.getElementById('dev-scripture').innerText;
-    const text = `【4WJ Daily Wisdom】${dailyData.date} (${scripture})\n\n` +
-      `${t.q1}\n${document.getElementById('note-q1').value || '-'}\n\n` +
-      `${t.q2}\n${document.getElementById('note-q2').value || '-'}\n\n` +
-      `${t.q3}\n${document.getElementById('note-q3').value || '-'}\n\n` +
-      `${t.q4}\n${document.getElementById('note-q4').value || '-'}`;
-
-    if (navigator.share) {
-      navigator.share({ title: '4WJ Daily Wisdom', text: text });
-    } else {
-      navigator.clipboard.writeText(text);
