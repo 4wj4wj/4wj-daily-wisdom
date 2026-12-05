@@ -6,13 +6,11 @@
   <title>4WJ Daily Wisdom</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2c3e50" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root { --primary: #2c3e50; --accent: #d97706; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 80px 0; line-height: 1.7; }
-    header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
+    header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.2rem; }
     .lang-btns button { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; font-size: 0.85rem; cursor: pointer; }
     .lang-btns button.active { background: var(--accent); font-weight: bold; }
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
@@ -25,12 +23,8 @@
     .q-group { margin-bottom: 18px; }
     .q-label { display: block; font-weight: bold; margin-bottom: 6px; color: var(--primary); }
     textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; resize: vertical; }
-    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
-    .actions { display: flex; gap: 10px; margin-top: 12px; }
-    .btn { flex: 1; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    .btn-share { background: var(--accent); }
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
     .status { text-align: center; font-size: 0.85rem; color: #16a34a; margin-top: 8px; height: 20px; }
-    .translating-tip { font-size: 0.85rem; color: var(--accent); margin-bottom: 10px; display: none; }
   </style>
 </head>
 <body>
@@ -46,16 +40,15 @@
 
 <div class="container">
   <div class="card">
-    <div class="translating-tip" id="trans-tip">正在為您翻譯成中文，請稍候...</div>
-    <div class="meta" id="dev-date">Loading...</div>
+    <div class="meta" id="dev-date">載入中...</div>
     <h2 class="scripture" id="dev-scripture"></h2>
     <div class="content" id="dev-body"></div>
-    <div class="sub-box">
-      <h4 id="lbl-deeper">Go Deeper</h4>
+    <div class="sub-box" id="box-deeper">
+      <h4 id="lbl-deeper">深入思考 (Go Deeper)</h4>
       <div id="dev-deeper"></div>
     </div>
-    <div class="sub-box">
-      <h4 id="lbl-pray">Pray with Us</h4>
+    <div class="sub-box" id="box-pray">
+      <h4 id="lbl-pray">同心禱告 (Pray with Us)</h4>
       <div id="dev-pray"></div>
     </div>
   </div>
@@ -64,23 +57,21 @@
     <h3 style="margin-top:0; color:var(--primary);" id="lbl-journal">4WJ 每日查經筆記</h3>
     <div class="q-group">
       <label class="q-label" id="q1-label"></label>
-      <textarea id="note-q1" oninput="saveNotes()" placeholder="寫下你的領受..."></textarea>
+      <textarea id="note-q1" oninput="saveNotes()"></textarea>
     </div>
     <div class="q-group">
       <label class="q-label" id="q2-label"></label>
-      <textarea id="note-q2" oninput="saveNotes()" placeholder="寫下你的領受..."></textarea>
+      <textarea id="note-q2" oninput="saveNotes()"></textarea>
     </div>
     <div class="q-group">
       <label class="q-label" id="q3-label"></label>
-      <textarea id="note-q3" oninput="saveNotes()" placeholder="寫下你的領受..."></textarea>
+      <textarea id="note-q3" oninput="saveNotes()"></textarea>
     </div>
     <div class="q-group">
       <label class="q-label" id="q4-label"></label>
-      <textarea id="note-q4" oninput="saveNotes()" placeholder="寫下你的領受..."></textarea>
+      <textarea id="note-q4" oninput="saveNotes()"></textarea>
     </div>
-    <div class="actions">
-      <button class="btn btn-share" onclick="shareNotes()" id="btn-share">複製 / 分享今日筆記</button>
-    </div>
+    <button class="btn" onclick="shareNotes()" id="btn-share">複製 / 分享今日筆記</button>
     <div class="status" id="save-status"></div>
   </div>
 </div>
@@ -96,33 +87,34 @@
       q2: '2. Where can I see Jesus in the passage?',
       q3: '3. Will I do what He asks me to do?',
       q4: '4. Who is God putting on my heart to bless?',
-      placeholder: 'Write your notes here...', share: 'Copy / Share Notes', saved: '✓ Auto-saved to phone', copied: '✓ Copied to clipboard!'
+      placeholder: 'Write your notes here...', share: 'Copy / Share Notes', saved: '✓ Auto-saved to phone', copied: '✓ Copied!'
     },
     'zh-TW': {
       deeper: '深入思考 (Go Deeper)', pray: '同心禱告 (Pray with Us)', journal: '4WJ 每日查經筆記（自動儲存於手機）',
-      q1: '1. 這段經文中有什麼讓我產生共鳴？(What do I relate to?)',
-      q2: '2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus?)',
-      q3: '3. 我願意去行祂要我做的事嗎？(Will I do what He asks?)',
-      q4: '4. 神把誰放在我心上，要我去祝福他？(Who to bless?)',
-      placeholder: '在此輸入您的靈修筆記...', share: '複製 / 分享今日筆記', saved: '✓ 已自動儲存至您的手機', copied: '✓ 已複製筆記，可直接貼上分享！'
+      q1: '1. 這段經文中有什麼讓我產生共鳴？',
+      q2: '2. 我在這段經文的哪裡看見耶穌？',
+      q3: '3. 我願意去行祂要我做的事嗎？',
+      q4: '4. 神把誰放在我心上，要我去祝福他？',
+      placeholder: '在此輸入您的靈修筆記...', share: '複製 / 分享今日筆記', saved: '✓ 已自動儲存至您的手機', copied: '✓ 已複製筆記！'
     },
     'zh-CN': {
       deeper: '深入思考 (Go Deeper)', pray: '同心祷告 (Pray with Us)', journal: '4WJ 每日查经笔记（自动保存于手机）',
-      q1: '1. 这段经文中有什么让我产生共鸣？(What do I relate to?)',
-      q2: '2. 我在这段经文的哪里看见耶稣？(Where can I see Jesus?)',
-      q3: '3. 我愿意去行祂要我做的事吗？(Will I do what He asks?)',
-      q4: '4. 神把谁放在我心上，要去祝福他？(Who to bless?)',
-      placeholder: '在此输入您的灵修笔记...', share: '复制 / 分享今日笔记', saved: '✓ 已自动保存至您的手机', copied: '✓ 已复制笔记，可直接粘贴分享！'
+      q1: '1. 这段经文中有什么让我产生共鸣？',
+      q2: '2. 我在这段经文的哪里看见耶稣？',
+      q3: '3. 我愿意去行祂要我做的事吗？',
+      q4: '4. 神把谁放在我心上，要去祝福他？',
+      placeholder: '在此输入您的灵修笔记...', share: '复制 / 分享今日笔记', saved: '✓ 已自动保存至您的手机', copied: '✓ 已复制笔记！'
     }
   };
 
   async function init() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+    try {
+      const res = await fetch('data.json?v=' + Date.now());
+      dailyData = await res.json();
+    } catch (e) {
+      document.getElementById('dev-date').innerText = '資料讀取中，請重新整理';
     }
-    const res = await fetch('data.json?t=' + Date.now());
-    dailyData = await res.json();
-    await render();
+    render();
     loadNotes();
   }
 
@@ -132,22 +124,7 @@
     render();
   }
 
-  // 前端備援翻譯功能：若 data.json 內尚未翻譯，直接在瀏覽器完成翻譯並快取
-  async function clientTranslate(text, targetLang) {
-    if (!text) return '';
-    // 檢查是否已經包含中文字，若已有中文字則直接回傳
-    if (/[\u4e00-\u9fa5]/.test(text)) return text;
-    try {
-      const url = `https://googleapis.com{targetLang}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      return data[0].map(item => item[0]).join('');
-    } catch (e) {
-      return text;
-    }
-  }
-
-  async function render() {
+  function render() {
     document.querySelectorAll('.lang-btns button').forEach(b => b.classList.remove('active'));
     document.getElementById('btn-' + currentLang).classList.add('active');
 
@@ -162,28 +139,9 @@
     document.getElementById('btn-share').innerText = t.share;
     document.querySelectorAll('textarea').forEach(el => el.placeholder = t.placeholder);
 
-    let content = dailyData[currentLang] || dailyData['en'];
-    const enContent = dailyData['en'];
-
-    // 若選擇中文，但內容仍是純英文，啟動前端即時翻譯
-    if (currentLang !== 'en' && enContent && content.body && content.body.length > 0 && !/[\u4e00-\u9fa5]/.test(content.body[0])) {
-      document.getElementById('trans-tip').style.display = 'block';
-      const translatedBody = [];
-      for (const p of enContent.body) {
-        translatedBody.push(await clientTranslate(p, currentLang));
-      }
-      content = {
-        scripture: await clientTranslate(enContent.scripture, currentLang),
-        body: translatedBody,
-        deeper: await clientTranslate(enContent.deeper, currentLang),
-        pray: await clientTranslate(enContent.pray, currentLang)
-      };
-      dailyData[currentLang] = content;
-      document.getElementById('trans-tip').style.display = 'none';
-    }
-
-    document.getElementById('dev-date').innerText = dailyData.date;
-    document.getElementById('dev-scripture').innerText = content.scripture;
+    const content = dailyData[currentLang] || dailyData['en'] || {};
+    document.getElementById('dev-date').innerText = dailyData.date || '';
+    document.getElementById('dev-scripture').innerText = content.scripture || '';
     document.getElementById('dev-body').innerHTML = (content.body || []).map(p => `<p>${p}</p>`).join('');
     document.getElementById('dev-deeper').innerText = content.deeper || '';
     document.getElementById('dev-pray').innerText = content.pray || '';
@@ -195,10 +153,9 @@
 
   function loadNotes() {
     const saved = JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
-    document.getElementById('note-q1').value = saved.q1 || '';
-    document.getElementById('note-q2').value = saved.q2 || '';
-    document.getElementById('note-q3').value = saved.q3 || '';
-    document.getElementById('note-q4').value = saved.q4 || '';
+    ['q1', 'q2', 'q3', 'q4'].forEach(k => {
+      document.getElementById('note-' + k).value = saved[k] || '';
+    });
   }
 
   function saveNotes() {
@@ -210,3 +167,28 @@
     };
     localStorage.setItem(getStorageKey(), JSON.stringify(data));
     const status = document.getElementById('save-status');
+    status.innerText = i18n[currentLang].saved;
+    setTimeout(() => { status.innerText = ''; }, 2000);
+  }
+
+  function shareNotes() {
+    const t = i18n[currentLang];
+    const scripture = document.getElementById('dev-scripture').innerText;
+    const text = `【4WJ Daily Wisdom】${dailyData.date} (${scripture})\n\n` +
+      `${t.q1}\n${document.getElementById('note-q1').value || '-'}\n\n` +
+      `${t.q2}\n${document.getElementById('note-q2').value || '-'}\n\n` +
+      `${t.q3}\n${document.getElementById('note-q3').value || '-'}\n\n` +
+      `${t.q4}\n${document.getElementById('note-q4').value || '-'}`;
+
+    if (navigator.share) {
+      navigator.share({ title: '4WJ Daily Wisdom', text: text });
+    } else {
+      navigator.clipboard.writeText(text);
+      document.getElementById('save-status').innerText = t.copied;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
