@@ -20,8 +20,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install requests beautifulsoup4 deep-translator
+      - name: Install dependencies and browser
+        run: |
+          pip install beautifulsoup4 deep-translator playwright
+          playwright install chromium
 
       - name: Run fetch script
         run: python fetch.py
