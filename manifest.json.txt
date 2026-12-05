@@ -1,0 +1,16 @@
+{
+  "name": "4WJ Daily Wisdom",
+  "short_name": "4WJ Wisdom",
+  "description": "4WJ 每日靈修與基督教查經系統",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2c3e50",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
