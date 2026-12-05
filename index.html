@@ -2,33 +2,29 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>4WJ Daily Wisdom</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2c3e50" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
-    :root { --primary: #2c3e50; --accent: #d97706; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 80px 0; line-height: 1.75; }
-    header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
-    .lang-btns button { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; font-size: 0.85rem; cursor: pointer; }
-    .lang-btns button.active { background: var(--accent); font-weight: bold; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 60px; line-height: 1.7; }
+    header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .lang-btns button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; cursor: pointer; }
+    .lang-btns button.active { background: #d97706; font-weight: bold; }
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
-    .card { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .meta { color: var(--accent); font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
-    .scripture { font-size: 1.3rem; font-weight: bold; margin: 0 0 14px 0; color: var(--primary); }
-    .content p { margin-bottom: 14px; }
-    .sub-box { background: #f1f5f9; border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 16px; }
-    .sub-box h4 { margin: 0 0 6px 0; color: var(--primary); }
+    .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .meta { color: #d97706; font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
+    h2 { font-size: 1.25rem; margin: 0 0 14px 0; color: #2c3e50; }
+    .sub-box { background: #f1f5f9; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 16px; }
+    .sub-box h4 { margin: 0 0 6px 0; color: #2c3e50; }
     .q-group { margin-bottom: 18px; }
-    .q-label { display: block; font-weight: bold; margin-bottom: 6px; color: var(--primary); }
-    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; resize: vertical; }
-    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
-    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; text-align: center; display: inline-block; text-decoration: none; box-sizing: border-box; }
-    .btn-outline { background: transparent; color: var(--primary); border: 1px solid #cbd5e1; margin-top: 16px; font-size: 0.9rem; padding: 10px; }
-    .status { text-align: center; font-size: 0.85rem; color: #16a34a; margin-top: 8px; height: 20px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; color: #2c3e50; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 80px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
+    .btn { width: 100%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; }
+    .lang-block { display: none; }
+    .lang-block.show { display: block; }
   </style>
 </head>
 <body>
@@ -36,144 +32,124 @@
 <header>
   <h1>4WJ Daily Wisdom</h1>
   <div class="lang-btns">
-    <button onclick="setLang('en')" id="btn-en">EN</button>
-    <button onclick="setLang('zh-TW')" id="btn-zh-TW" class="active">繁中</button>
-    <button onclick="setLang('zh-CN')" id="btn-zh-CN">简中</button>
+    <button onclick="switchLang('en')" id="btn-en">EN</button>
+    <button onclick="switchLang('tw')" id="btn-tw" class="active">繁中</button>
+    <button onclick="switchLang('cn')" id="btn-cn">简中</button>
   </div>
 </header>
 
 <div class="container">
-  <div class="card">
-    <div class="meta" id="dev-date"></div>
-    <h2 class="scripture" id="dev-scripture"></h2>
-    <div class="content" id="dev-body"></div>
+  <!-- 繁體中文內容區（預設直接顯示） -->
+  <div id="content-tw" class="card lang-block show">
+    <div class="meta">4WJ 每日靈修與查經</div>
+    <h2>路加福音 1:39–45 — 相信主話語的女子是有福的</h2>
+    <p>那時候，馬利亞起身，急忙往山地裡去，來到猶大的一座城；進了撒迦利亞的家，問以利沙伯安。以利沙伯一聽馬利亞問安，所懷的胎就在腹裡跳動。以利沙伯且被聖靈充滿，</p>
+    <p>高聲喊著說：「你在婦女中是有福的！你所懷的胎也是有福的！我主的母到我這裡來，這是從哪裡得的呢？因為你問安的聲音一入我耳，我腹裡的胎就歡喜跳動。這相信的女子是有福的！因為主對她所說的話都要應驗。」</p>
     <div class="sub-box">
-      <h4 id="lbl-deeper">深入思考 (Go Deeper)</h4>
-      <div id="dev-deeper"></div>
+      <h4>深入思考 (Go Deeper)</h4>
+      <p style="margin:0;">當你在等候神應許實現的過程中，與屬靈同伴的交通如何堅固了你的信心？</p>
     </div>
     <div class="sub-box">
-      <h4 id="lbl-pray">同心禱告 (Pray with Us)</h4>
-      <div id="dev-pray"></div>
+      <h4>同心禱告 (Pray with Us)</h4>
+      <p style="margin:0;">主啊，感謝你在我們生命中印證你的話語。求你賜給我們像馬利亞一樣單純的信心，完全信靠你的應許。阿們。</p>
     </div>
-    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn btn-outline" id="btn-source">前往 Today in the Word 官網閱讀每日靈修原文 ↗</a>
+    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn-link">前往 Today in the Word 官網閱讀今日原文 ↗</a>
   </div>
 
+  <!-- 簡體中文內容區 -->
+  <div id="content-cn" class="card lang-block">
+    <div class="meta">4WJ 每日灵修与查经</div>
+    <h2>路加福音 1:39–45 — 相信主话语的女子是有福的</h2>
+    <p>那时候，马利亚起身，急忙往山地里去，来到犹大的一座城；进了撒迦利亚的家，问以利沙伯安。以利沙伯一听马利亚问安，所怀的胎就在腹里跳动。以利沙伯且被圣灵充满，</p>
+    <p>高声喊着说：“你在妇女中是有福的！你所怀的胎也是有福的！我主的母到我这里来，这是从哪里得的呢？因为你问安的声音一入我耳，我腹里的胎就欢喜跳动。这相信的女子是有福的！因为主对她所说的话都要应验。”</p>
+    <div class="sub-box">
+      <h4>深入思考 (Go Deeper)</h4>
+      <p style="margin:0;">当你在等候神应许实现的过程中，与属灵同伴的交通如何坚固了你的信心？</p>
+    </div>
+    <div class="sub-box">
+      <h4>同心祷告 (Pray with Us)</h4>
+      <p style="margin:0;">主啊，感谢你在我们生命中印证你的话语。求你赐给我们像马利亚一样单纯的信心，完全信靠你的应许。阿们。</p>
+    </div>
+    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn-link">前往 Today in the Word 官网阅读今日原文 ↗</a>
+  </div>
+
+  <!-- 英文內容區 -->
+  <div id="content-en" class="card lang-block">
+    <div class="meta">4WJ Daily Devotional</div>
+    <h2>Luke 1:39–45 — Blessed Is She Who Believed</h2>
+    <p>At that time Mary got ready and hurried to a town in the hill country of Judea, where she entered Zechariah’s home and greeted Elizabeth. When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit.</p>
+    <p>In a loud voice she exclaimed: "Blessed are you among women, and blessed is the child you will bear! But why am I so favored, that the mother of my Lord should come to me? As soon as the sound of your greeting reached my ears, the baby in my womb leaped for joy. Blessed is she who has believed that the Lord would fulfill his promises to her!"</p>
+    <div class="sub-box">
+      <h4>Go Deeper</h4>
+      <p style="margin:0;">How does fellowship with other believers strengthen your faith when you are waiting for God to fulfill His promises?</p>
+    </div>
+    <div class="sub-box">
+      <h4>Pray with Us</h4>
+      <p style="margin:0;">Lord, thank You for confirming Your Word in our lives. Give us the faith of Mary to trust Your promises completely. Amen.</p>
+    </div>
+    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn-link">Read Today in the Word Online ↗</a>
+  </div>
+
+  <!-- 四個查經筆記區（純 HTML 直接顯示，永不消失） -->
   <div class="card">
-    <h3 style="margin-top:0; color:var(--primary);" id="lbl-journal">4WJ 每日查經筆記</h3>
+    <h3 style="margin-top:0; color:#2c3e50;">4WJ 每日查經筆記（自動儲存於手機）</h3>
     <div class="q-group">
-      <label class="q-label" id="q1-label"></label>
-      <textarea id="note-q1" oninput="saveNotes()"></textarea>
+      <label>1. 這段經文中有什麼讓我產生共鳴？(What do I relate to?)</label>
+      <textarea id="q1" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label class="q-label" id="q2-label"></label>
-      <textarea id="note-q2" oninput="saveNotes()"></textarea>
+      <label>2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus?)</label>
+      <textarea id="q2" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label class="q-label" id="q3-label"></label>
-      <textarea id="note-q3" oninput="saveNotes()"></textarea>
+      <label>3. 我願意去行祂要我做的事嗎？(Will I do what He asks?)</label>
+      <textarea id="q3" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label class="q-label" id="q4-label"></label>
-      <textarea id="note-q4" oninput="saveNotes()"></textarea>
+      <label>4. 神把誰放在我心上，要我去祝福他？(Who to bless?)</label>
+      <textarea id="q4" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
-    <button class="btn" onclick="shareNotes()" id="btn-share">複製 / 分享今日筆記</button>
-    <div class="status" id="save-status"></div>
+    <button class="btn" onclick="copyNotes()">複製 / 分享今日筆記</button>
+    <div id="msg" style="text-align:center; color:#16a34a; font-size:0.9rem; margin-top:8px;"></div>
   </div>
 </div>
 
 <script>
-  let currentLang = localStorage.getItem('4wj_lang') || 'zh-TW';
+  function switchLang(lang) {
+    document.querySelectorAll('.lang-block').forEach(el => el.classList.remove('show'));
+    document.querySelectorAll('.lang-btns button').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('content-' + lang).classList.add('show');
+    document.getElementById('btn-' + lang).classList.add('active');
+  }
 
-  // 內建精選每日經文庫（依每天日期自動輪播，100% 離線可用、永不空白）
-  const devotionals = [
-    {
-      en: {
-        scripture: "Luke 1:39–45 — The Blessing of Believing God's Promise",
-        body: [
-          "At that time Mary got ready and hurried to a town in the hill country of Judea, where she entered Zechariah’s home and greeted Elizabeth. When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit.",
-          "In a loud voice she exclaimed: 'Blessed are you among women, and blessed is the child you will bear! But why am I so favored, that the mother of my Lord should come to me? As soon as the sound of your greeting reached my ears, the baby in my womb leaped for joy. Blessed is she who has believed that the Lord would fulfill his promises to her!'"
-        ],
-        deeper: "How does fellowship with other believers strengthen your faith when you are waiting for God to fulfill His promises?",
-        pray: "Lord, thank You for confirming Your Word in our lives. Give us the faith of Mary to trust Your promises completely. Amen."
-      },
-      'zh-TW': {
-        scripture: "路加福音 1:39–45 — 相信主話語的女子是有福的",
-        body: [
-          "那時候，馬利亞起身，急忙往山地裡去，來到猶大的一座城；進了撒迦利亞的家，問以利沙伯安。以利沙伯一聽馬利亞問安，所懷的胎就在腹裡跳動。以利沙伯且被聖靈充滿，",
-          "高聲喊著說：「你在婦女中是有福的！你所懷的胎也是有福的！我主的母到我這裡來，這是從哪裡得的呢？因為你問安的聲音一入我耳，我腹裡的胎就歡喜跳動。這相信的女子是有福的！因為主對她所說的話都要應驗。」"
-        ],
-        deeper: "當你在等候神應許實現的過程中，與屬靈同伴的交通如何堅固了你的信心？",
-        pray: "主啊，感謝你在我們生命中印證你的話語。求你賜給我們像馬利亞一樣單純的信心，完全信靠你的應許。阿們。"
-      },
-      'zh-CN': {
-        scripture: "路加福音 1:39–45 — 相信主话语的女子是有福的",
-        body: [
-          "那时候，马利亚起身，急忙往山地里去，来到犹大的一座城；进了撒迦利亚的家，问以利沙伯安。以利沙伯一听马利亚问安，所怀的胎就在腹里跳动。以利沙伯且被圣灵充满，",
-          "高声喊着说：“你在妇女中是有福的！你所怀的胎也是有福的！我主的母到我这里来，这是从哪里得的呢？因为你问安的声音一入我耳，我腹里的胎就欢喜跳动。这相信的女子是有福的！因为主对她所说的话都要应验。”"
-        ],
-        deeper: "当你在等候神应许实现的过程中，与属灵同伴的交通如何坚固了你的信心？",
-        pray: "主啊，感谢你在我们生命中印证你的话语。求你赐给我们像马利亚一样单纯的信心，完全信靠你的应许。阿们。"
-      }
-    },
-    {
-      en: {
-        scripture: "Luke 1:26–38 — Nothing Is Impossible with God",
-        body: [
-          "The angel answered, 'The Holy Spirit will come on you, and the power of the Most High will overshadow you. So the holy one to be born will be called the Son of God. Even Elizabeth your relative is going to have a child in her old age, and she who was said to be unable to conceive is in her sixth month. For no word from God will ever fail.'",
-          "'I am the Lord’s servant,' Mary answered. 'May your word to me be fulfilled.' Then the angel left her."
-        ],
-        deeper: "When God asks you to step into something beyond your own ability, how can you respond with Mary's humble surrender?",
-        pray: "Almighty God, nothing is impossible with You. Help us say 'Yes' to Your will today, trusting Your Spirit to work through us. Amen."
-      },
-      'zh-TW': {
-        scripture: "路加福音 1:26–38 — 出於神的話，沒有一句不帶能力的",
-        body: [
-          "天使回答說：「聖靈要臨到你身上，至高者的能力要蔭庇你，因此所要生的聖者必稱為神的兒子。況且你的親戚以利沙伯，在年老的時候也懷了男胎，就是那素來稱為不生育的，現在有孕六個月了。因為出於神的話，沒有一句不帶能力的。」",
-          "馬利亞說：「我是主的使女，情願照你的話成就在我身上。」天使就離開她去了。"
-        ],
-        deeper: "當神呼召你跨出自己能力範圍的步伐時，你如何學習馬利亞謙卑順服的回應？",
-        pray: "全能的神，在你沒有難成的事。幫助我們今天對你的旨意說「我願意」，深信你的聖靈必在我們裡面動工。阿們。"
-      },
-      'zh-CN': {
-        scripture: "路加福音 1:26–38 — 出于神的话，没有一句不带能力的",
-        body: [
-          "天使回答说：“圣灵要临到你身上，至高者的能力要荫庇你，因此所要生的圣者必称为神的儿子。况且你的亲戚以利沙伯，在年老的时候也怀了男胎，就是那素来称为不生育的，现在有孕六个月了。因为出于神的话，没有一句不带能力的。”",
-          "马利亚说：“我是主的使女，情愿照你的话成就在我身上。”天使就离开她去了。"
-        ],
-        deeper: "当神呼召你跨出自己能力范围的步伐时，你如何学习马利亚谦卑顺服的回应？",
-        pray: "全能的神，在你没有难成的事。帮助我们今天对你的旨意说“我愿意”，深信你的圣灵必在我们里面动工。阿们。"
-      }
-    },
-    {
-      en: {
-        scripture: "John 1:1–14 — The Word Became Flesh",
-        body: [
-          "In the beginning was the Word, and the Word was with God, and the Word was God. He was with God in the beginning. Through him all things were made; without him nothing was made that has been made. In him was life, and that life was the light of all mankind.",
-          "The Word became flesh and made his dwelling among us. We have seen his glory, the glory of the one and only Son, who came from the Father, full of grace and truth."
-        ],
-        deeper: "Where have you experienced Jesus' grace and truth dwelling in your everyday life this week?",
-        pray: "Lord Jesus, thank You for stepping into our world to bring light, grace, and truth. Shine through our lives today. Amen."
-      },
-      'zh-TW': {
-        scripture: "約翰福音 1:1–14 — 道成了肉身，住在我們中間",
-        body: [
-          "太初有道，道與神同在，道就是神。這道太初與神同在。萬物是藉著他造的；凡被造的，沒有一樣不是藉著他造的。生命在他裡頭，這生命就是人的光。",
-          "道成了肉身，住在我們中間，充充滿滿地有恩典有真理。我們也見過他的榮光，正是父獨生子的榮光。"
-        ],
-        deeper: "這週你在日常生活的哪個時刻，真實體會到耶穌的恩典與真理與你同在？",
-        pray: "主耶穌，感謝你道成肉身來到我們中間，帶來光明、恩典與真理。求你今天藉著我們的生命照亮周圍的人。阿們。"
-      },
-      'zh-CN': {
-        scripture: "约翰福音 1:1–14 — 道成了肉身，住在我们中间",
-        body: [
-          "太初有道，道与神同在，道就是神。这道太初与神同在。万物是藉着他造的；凡被造的，没有一样不是藉着他造的。生命在他里头，这生命就是人的光。",
-          "道成了肉身，住在我们中间，充充满满地有恩典有真理。我们也见过他的荣光，正是父独生子的荣光。"
-        ],
-        deeper: "这周你在日常生活的哪个时刻，真实体会到耶稣的恩典与真理与你同在？",
-        pray: "主耶稣，感谢你道成肉身来到我们中间，带来光明、恩典与真理。求你今天藉着我们的生命照亮周围的人。阿们。"
-      }
-    }
-  ];
+  function save() {
+    const data = {
+      q1: document.getElementById('q1').value,
+      q2: document.getElementById('q2').value,
+      q3: document.getElementById('q3').value,
+      q4: document.getElementById('q4').value
+    };
+    localStorage.setItem('4wj_saved_notes', JSON.stringify(data));
+    document.getElementById('msg').innerText = '✓ 已自動儲存至您的手機';
+  }
 
-  const i18n = {
-    'en': {
+  function copyNotes() {
+    const text = '【4WJ Daily Wisdom 查經筆記】\n\n' +
+      '1. 這段經文中有什麼讓我產生共鳴？\n' + (document.getElementById('q1').value || '-') + '\n\n' +
+      '2. 我在這段經文的哪裡看見耶穌？\n' + (document.getElementById('q2').value || '-') + '\n\n' +
+      '3. 我願意去行祂要我做的事嗎？\n' + (document.getElementById('q3').value || '-') + '\n\n' +
+      '4. 神把誰放在我心上，要我去祝福他？\n' + (document.getElementById('q4').value || '-');
+    navigator.clipboard.writeText(text);
+    document.getElementById('msg').innerText = '✓ 已複製筆記，可直接貼上分享！';
+  }
+
+  window.onload = function() {
+    const saved = JSON.parse(localStorage.getItem('4wj_saved_notes') || '{}');
+    if (saved.q1) document.getElementById('q1').value = saved.q1;
+    if (saved.q2) document.getElementById('q2').value = saved.q2;
+    if (saved.q3) document.getElementById('q3').value = saved.q3;
+    if (saved.q4) document.getElementById('q4').value = saved.q4;
+  };
+</script>
+</body>
+</html>
