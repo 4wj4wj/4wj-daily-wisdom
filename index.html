@@ -71,7 +71,7 @@
   <p><b id="l3">3. 我願意去行祂要我做的事嗎？</b><textarea id="q3"></textarea></p>
   <p><b id="l4">4. 神把誰放在我心上，要我去祝福他？</b><textarea id="q4"></textarea></p>
   <div style="overflow:hidden;">
-    <button type="button" class="savebtn" id="bsv" onclick="sv()">儲存筆記</button>
+<button type="button" class="savebtn" id="bsv" onclick="sv();document.getElementById('q1').value='';document.getElementById('q2').value='';document.getElementById('q3').value='';document.getElementById('q4').value='';">儲存筆記</button>
     <button type="button" class="copybtn" id="bcp" onclick="cp()">複製分享</button>
   </div>
   <div id="msg" style="text-align:center;color:#16a34a;font-weight:bold;margin-top:10px;"></div>
