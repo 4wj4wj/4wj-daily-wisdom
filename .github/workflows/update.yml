@@ -11,6 +11,7 @@ permissions:
 jobs:
   update-devotional:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,10 +21,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies and browser
-        run: |
-          pip install beautifulsoup4 deep-translator playwright
-          playwright install chromium
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 deep-translator
 
       - name: Run fetch script
         run: python fetch.py
