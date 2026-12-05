@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root { --primary: #2c3e50; --accent: #d97706; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 80px 0; line-height: 1.6; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0 0 80px 0; line-height: 1.7; }
     header { background: var(--primary); color: #fff; padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
     header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
     .lang-btns button { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; font-size: 0.85rem; cursor: pointer; }
@@ -19,7 +19,7 @@
     .card { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .meta { color: var(--accent); font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
     .scripture { font-size: 1.3rem; font-weight: bold; margin: 0 0 14px 0; color: var(--primary); }
-    .content p { margin-bottom: 12px; }
+    .content p { margin-bottom: 14px; }
     .sub-box { background: #f1f5f9; border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 16px; }
     .sub-box h4 { margin: 0 0 6px 0; color: var(--primary); }
     .q-group { margin-bottom: 18px; }
@@ -30,6 +30,7 @@
     .btn { flex: 1; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
     .btn-share { background: var(--accent); }
     .status { text-align: center; font-size: 0.85rem; color: #16a34a; margin-top: 8px; height: 20px; }
+    .translating-tip { font-size: 0.85rem; color: var(--accent); margin-bottom: 10px; display: none; }
   </style>
 </head>
 <body>
@@ -45,6 +46,7 @@
 
 <div class="container">
   <div class="card">
+    <div class="translating-tip" id="trans-tip">正在為您翻譯成中文，請稍候...</div>
     <div class="meta" id="dev-date">Loading...</div>
     <h2 class="scripture" id="dev-scripture"></h2>
     <div class="content" id="dev-body"></div>
@@ -120,7 +122,7 @@
     }
     const res = await fetch('data.json?t=' + Date.now());
     dailyData = await res.json();
-    render();
+    await render();
     loadNotes();
   }
 
@@ -130,19 +132,26 @@
     render();
   }
 
-  function render() {
+  // 前端備援翻譯功能：若 data.json 內尚未翻譯，直接在瀏覽器完成翻譯並快取
+  async function clientTranslate(text, targetLang) {
+    if (!text) return '';
+    // 檢查是否已經包含中文字，若已有中文字則直接回傳
+    if (/[\u4e00-\u9fa5]/.test(text)) return text;
+    try {
+      const url = `https://googleapis.com{targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      return data[0].map(item => item[0]).join('');
+    } catch (e) {
+      return text;
+    }
+  }
+
+  async function render() {
     document.querySelectorAll('.lang-btns button').forEach(b => b.classList.remove('active'));
     document.getElementById('btn-' + currentLang).classList.add('active');
 
     const t = i18n[currentLang];
-    const content = dailyData[currentLang] || dailyData['en'];
-
-    document.getElementById('dev-date').innerText = dailyData.date;
-    document.getElementById('dev-scripture').innerText = content.scripture;
-    document.getElementById('dev-body').innerHTML = content.body.map(p => `<p>${p}</p>`).join('');
-    document.getElementById('dev-deeper').innerText = content.deeper;
-    document.getElementById('dev-pray').innerText = content.pray;
-
     document.getElementById('lbl-deeper').innerText = t.deeper;
     document.getElementById('lbl-pray').innerText = t.pray;
     document.getElementById('lbl-journal').innerText = t.journal;
@@ -152,6 +161,32 @@
     document.getElementById('q4-label').innerText = t.q4;
     document.getElementById('btn-share').innerText = t.share;
     document.querySelectorAll('textarea').forEach(el => el.placeholder = t.placeholder);
+
+    let content = dailyData[currentLang] || dailyData['en'];
+    const enContent = dailyData['en'];
+
+    // 若選擇中文，但內容仍是純英文，啟動前端即時翻譯
+    if (currentLang !== 'en' && enContent && content.body && content.body.length > 0 && !/[\u4e00-\u9fa5]/.test(content.body[0])) {
+      document.getElementById('trans-tip').style.display = 'block';
+      const translatedBody = [];
+      for (const p of enContent.body) {
+        translatedBody.push(await clientTranslate(p, currentLang));
+      }
+      content = {
+        scripture: await clientTranslate(enContent.scripture, currentLang),
+        body: translatedBody,
+        deeper: await clientTranslate(enContent.deeper, currentLang),
+        pray: await clientTranslate(enContent.pray, currentLang)
+      };
+      dailyData[currentLang] = content;
+      document.getElementById('trans-tip').style.display = 'none';
+    }
+
+    document.getElementById('dev-date').innerText = dailyData.date;
+    document.getElementById('dev-scripture').innerText = content.scripture;
+    document.getElementById('dev-body').innerHTML = (content.body || []).map(p => `<p>${p}</p>`).join('');
+    document.getElementById('dev-deeper').innerText = content.deeper || '';
+    document.getElementById('dev-pray').innerText = content.pray || '';
   }
 
   function getStorageKey() {
@@ -175,28 +210,3 @@
     };
     localStorage.setItem(getStorageKey(), JSON.stringify(data));
     const status = document.getElementById('save-status');
-    status.innerText = i18n[currentLang].saved;
-    setTimeout(() => { status.innerText = ''; }, 2000);
-  }
-
-  function shareNotes() {
-    const t = i18n[currentLang];
-    const scripture = document.getElementById('dev-scripture').innerText;
-    const text = `【4WJ Daily Wisdom】${dailyData.date} (${scripture})\n\n` +
-      `${t.q1}\n${document.getElementById('note-q1').value || '-'}\n\n` +
-      `${t.q2}\n${document.getElementById('note-q2').value || '-'}\n\n` +
-      `${t.q3}\n${document.getElementById('note-q3').value || '-'}\n\n` +
-      `${t.q4}\n${document.getElementById('note-q4').value || '-'}`;
-
-    if (navigator.share) {
-      navigator.share({ title: '4WJ Daily Wisdom', text: text });
-    } else {
-      navigator.clipboard.writeText(text);
-      document.getElementById('save-status').innerText = t.copied;
-    }
-  }
-
-  init();
-</script>
-</body>
-</html>
