@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="icon.png" />
   <style>
     body { font-family: sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 50px; line-height: 1.7; }
-    header { background: #2c3e50; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    header { background: #2c3e50; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
     header h1 { margin: 0; font-size: 1.15rem; }
     button.lbtn { background: #475569; border: none; color: #fff; padding: 6px 12px; border-radius: 5px; margin-left: 4px; cursor: pointer; }
     button.lbtn.on { background: #d97706; font-weight: bold; }
@@ -18,6 +18,8 @@
     textarea { width: 100%; box-sizing: border-box; height: 80px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-top: 6px; font-size: 1rem; font-family: inherit; }
     .savebtn { width: 48%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .copybtn { width: 48%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; }
+    .histbtn { width: 100%; background: #fff; color: #2c3e50; border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px; font-size: 0.95rem; cursor: pointer; margin-top: 14px; }
+    .hitem { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-top: 10px; font-size: 0.92rem; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -52,7 +54,6 @@
   <div class="sub"><b>深入思考 (Go Deeper)：</b>回顾已经应验的预言如何能增添我们的信心？圣经中还有哪些预言仍在等候应验？</div>
   <div class="sub"><b>同心祷告 (Pray with Us)：</b>天父，我们何等感恩，因为你信守你的每一个应许。我们热切期盼你的救赎计划完全实现的那一天，届时我们将在天上与你永远同在。</div>
 </div>
-
 <div class="box" id="c-en" style="display:none;">
   <div style="color:#d97706;font-weight:bold;">December 6, 2026 | Today in the Word</div>
   <h2 style="color:#2c3e50;">Gift of Fulfilled Prophecy (Luke 1:67–79)</h2>
@@ -75,46 +76,18 @@
     <button type="button" class="copybtn" id="bcp" onclick="cp()">複製分享</button>
   </div>
   <div id="msg" style="text-align:center;color:#16a34a;font-weight:bold;margin-top:10px;"></div>
+  <button type="button" class="histbtn" id="bhs" onclick="hs()">📖 查看我過去的查經筆記</button>
+  <div id="hbox" style="display:none;"></div>
 </div>
 
 <script>
+var dt = 'December 6, 2026';
 var cur = 'tw';
 var txt = {
-  tw: {
-    jt: '4WJ 每日查經筆記',
-    l1: '1. 這段經文中有什麼讓我產生共鳴？',
-    l2: '2. 我在這段經文的哪裡看見耶穌？',
-    l3: '3. 我願意去行祂要我做的事嗎？',
-    l4: '4. 神把誰放在我心上，要我去祝福他？',
-    sv: '儲存筆記',
-    cp: '複製分享',
-    ok: '✓ 已成功儲存至手機！',
-    cpok: '✓ 已複製筆記！'
-  },
-  cn: {
-    jt: '4WJ 每日查经笔记',
-    l1: '1. 这段经文中有什么让我产生共鸣？',
-    l2: '2. 我在这段经文的哪里看见耶稣？',
-    l3: '3. 我愿意去行祂要我做的事吗？',
-    l4: '4. 神把谁放在我心上，要去祝福他？',
-    sv: '保存笔记',
-    cp: '复制分享',
-    ok: '✓ 已成功保存至手机！',
-    cpok: '✓ 已复制笔记！'
-  },
-  en: {
-    jt: '4WJ Daily Reflection Notes',
-    l1: '1. What do I relate to in the passage?',
-    l2: '2. Where can I see Jesus in the passage?',
-    l3: '3. Will I do what He asks me to do?',
-    l4: '4. Who is God putting on my heart to bless?',
-    sv: 'Save Notes',
-    cp: 'Copy / Share',
-    ok: '✓ Saved to your phone!',
-    cpok: '✓ Notes copied!'
-  }
+  tw: { jt:'4WJ 每日查經筆記', l1:'1. 這段經文中有什麼讓我產生共鳴？', l2:'2. 我在這段經文的哪裡看見耶穌？', l3:'3. 我願意去行祂要我做的事嗎？', l4:'4. 神把誰放在我心上，要我去祝福他？', sv:'儲存筆記', cp:'複製分享', hs:'📖 查看我過去的查經筆記', ok:'✓ 已成功儲存至手機！', cpok:'✓ 已複製筆記！', nohist:'目前尚無歷史筆記紀錄。' },
+  cn: { jt:'4WJ 每日查经笔记', l1:'1. 这段经文中有什么让我产生共鸣？', l2:'2. 我在这段经文的哪里看见耶稣？', l3:'3. 我愿意去行祂要我做的事吗？', l4:'4. 神把谁放在我心上，要去祝福他？', sv:'保存笔记', cp:'复制分享', hs:'📖 查看我过去的查经笔记', ok:'✓ 已成功保存至手机！', cpok:'✓ 已复制笔记！', nohist:'目前尚无历史笔记记录。' },
+  en: { jt:'4WJ Daily Reflection Notes', l1:'1. What do I relate to in the passage?', l2:'2. Where can I see Jesus in the passage?', l3:'3. Will I do what He asks me to do?', l4:'4. Who is God putting on my heart to bless?', sv:'Save Notes', cp:'Copy / Share', hs:'📖 View Past Reflection Notes', ok:'✓ Saved to your phone!', cpok:'✓ Notes copied!', nohist:'No past notes saved yet.' }
 };
-
 function chg(l) {
   cur = l;
   document.getElementById('c-tw').style.display = (l === 'tw') ? 'block' : 'none';
@@ -131,37 +104,42 @@ function chg(l) {
   document.getElementById('l4').innerText = t.l4;
   document.getElementById('bsv').innerText = t.sv;
   document.getElementById('bcp').innerText = t.cp;
+  document.getElementById('bhs').innerText = t.hs;
 }
-
 function sv() {
-  var d = {
-    q1: document.getElementById('q1').value,
-    q2: document.getElementById('q2').value,
-    q3: document.getElementById('q3').value,
-    q4: document.getElementById('q4').value
-  };
-  localStorage.setItem('4wj_20261206', JSON.stringify(d));
+  var all = JSON.parse(localStorage.getItem('4wj_all_journal') || '{}');
+  all[dt] = { q1:document.getElementById('q1').value, q2:document.getElementById('q2').value, q3:document.getElementById('q3').value, q4:document.getElementById('q4').value };
+  localStorage.setItem('4wj_all_journal', JSON.stringify(all));
   document.getElementById('msg').innerText = txt[cur].ok;
 }
-
 function cp() {
   var t = txt[cur];
-  var out = '【4WJ Daily Wisdom】December 6, 2026\n\n' +
-    t.l1 + '\n' + document.getElementById('q1').value + '\n\n' +
-    t.l2 + '\n' + document.getElementById('q2').value + '\n\n' +
-    t.l3 + '\n' + document.getElementById('q3').value + '\n\n' +
-    t.l4 + '\n' + document.getElementById('q4').value;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(out);
-  }
+  var out = '【4WJ Daily Wisdom】' + dt + '\n\n' + t.l1 + '\n' + document.getElementById('q1').value + '\n\n' + t.l2 + '\n' + document.getElementById('q2').value + '\n\n' + t.l3 + '\n' + document.getElementById('q3').value + '\n\n' + t.l4 + '\n' + document.getElementById('q4').value;
+  if (navigator.clipboard) { navigator.clipboard.writeText(out); }
   document.getElementById('msg').innerText = t.cpok;
 }
-
-var s = JSON.parse(localStorage.getItem('4wj_20261206') || '{}');
-if (s.q1) document.getElementById('q1').value = s.q1;
-if (s.q2) document.getElementById('q2').value = s.q2;
-if (s.q3) document.getElementById('q3').value = s.q3;
-if (s.q4) document.getElementById('q4').value = s.q4;
+function hs() {
+  var box = document.getElementById('hbox');
+  if (box.style.display === 'block') { box.style.display = 'none'; return; }
+  var all = JSON.parse(localStorage.getItem('4wj_all_journal') || '{}');
+  var keys = Object.keys(all).reverse();
+  if (keys.length === 0) {
+    box.innerHTML = '<p style="color:#64748b;text-align:center;">' + txt[cur].nohist + '</p>';
+  } else {
+    box.innerHTML = keys.map(function(k) {
+      var n = all[k];
+      return '<div class="hitem"><b>📅 ' + k + '</b>\n1. ' + (n.q1 || '-') + '\n2. ' + (n.q2 || '-') + '\n3. ' + (n.q3 || '-') + '\n4. ' + (n.q4 || '-') + '</div>';
+    }).join('');
+  }
+  box.style.display = 'block';
+}
+var allSaved = JSON.parse(localStorage.getItem('4wj_all_journal') || '{}');
+if (allSaved[dt]) {
+  document.getElementById('q1').value = allSaved[dt].q1 || '';
+  document.getElementById('q2').value = allSaved[dt].q2 || '';
+  document.getElementById('q3').value = allSaved[dt].q3 || '';
+  document.getElementById('q4').value = allSaved[dt].q4 || '';
+}
 </script>
 </body>
 </html>
