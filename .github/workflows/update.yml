@@ -1,1 +1,80 @@
+name: Daily Devotional Auto Update
+
+on:
+  schedule:
+    - cron: '0 22 * * *' # 每天 UTC 22:00（布里斯本時間早上 08:00 / 台灣時間早上 06:00）自動執行
+  workflow_dispatch:      # 支援手動一鍵觸發測試
+
+permissions:
+  contents: write
+
+jobs:
+  update-devotional:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 deep-translator
+
+      - name: Fetch and Translate Devotional
+        run: |
+          python -c "
+          import json, requests
+          from bs4 import BeautifulSoup
+          from deep_translator import GoogleTranslator
+
+          url = 'https://todayintheword.org'
+          headers = {'User-Agent': 'Mozilla/5.0'}
+          res = requests.get(url, headers=headers)
+          soup = BeautifulSoup(res.text, 'html.parser')
+
+          date_el = soup.find('time') or soup.find(class_='date')
+          date_str = date_el.get_text(strip=True) if date_el else 'Today'
+          
+          title_el = soup.find('h1')
+          scripture = title_el.get_text(strip=True) if title_el else 'Daily Scripture'
+
+          paragraphs = [p.get_text(strip=True) for p in soup.select('article p') if len(p.get_text(strip=True)) > 30]
+          body_en = paragraphs[:-2] if len(paragraphs) > 3 else paragraphs
+          deeper_en = paragraphs[-2] if len(paragraphs) >= 2 else ''
+          pray_en = paragraphs[-1] if len(paragraphs) >= 1 else ''
+
+          def trans(text, target):
+              if not text: return ''
+              return GoogleTranslator(source='en', target=target).translate(text)
+
+          data = {
+              'date': date_str,
+              'en': {'scripture': scripture, 'body': body_en, 'deeper': deeper_en, 'pray': pray_en},
+              'zh-TW': {
+                  'scripture': trans(scripture, 'zh-TW'),
+                  'body': [trans(p, 'zh-TW') for p in body_en],
+                  'deeper': trans(deeper_en, 'zh-TW'),
+                  'pray': trans(pray_en, 'zh-TW')
+              },
+              'zh-CN': {
+                  'scripture': trans(scripture, 'zh-CN'),
+                  'body': [trans(p, 'zh-CN') for p in body_en],
+                  'deeper': trans(deeper_en, 'zh-CN'),
+                  'pray': trans(pray_en, 'zh-CN')
+              }
+          }
+
+          with open('data.json', 'w', encoding='utf-8') as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          "
+
+      - name: Commit and Push updated data.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "4WJ Auto Bot"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update daily devotional" && git push)
 
