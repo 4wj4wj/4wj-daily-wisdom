@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 from deep_translator import GoogleTranslator
 from playwright.sync_api import sync_playwright
 
-home_url = "https://www.todayintheword.org/"
+home_url = "https://todayintheword.org"
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
@@ -13,16 +13,18 @@ with sync_playwright() as p:
         user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
     )
     page = context.new_page()
-    page.goto(home_url, wait_until="networkidle", timeout=60000)
-    page.wait_for_timeout(2000)
+    # 改用 domcontentloaded，文字一出來就繼續，絕不等待廣告追蹤器而轉圈卡死
+    page.goto(home_url, wait_until="domcontentloaded", timeout=30000)
+    page.wait_for_timeout(3000)
 
     target_link = page.locator("a:has-text(\"Today's Devotional\")").first
     if target_link.count() > 0:
         href = target_link.get_attribute("href")
         if href:
             if not href.startswith("http"):
-                href = "https://www.todayintheword.org" + href
-            page.goto(href, wait_until="networkidle", timeout=60000)
+                href = "https://todayintheword.org" + href
+            print("Opening:", href)
+            page.goto(href, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(3000)
 
     html = page.content()
@@ -74,21 +76,21 @@ elif raw_paragraphs:
     deeper_en = ""
     pray_en = ""
 else:
-    body_en = ["Today's devotional text could not be extracted automatically. Please read directly at todayintheword.org."]
+    body_en = ["Today's devotional text could not be extracted automatically. Please visit todayintheword.org."]
     deeper_en = ""
     pray_en = ""
 
 def trans(text, target):
     if not text:
         return ""
-    for _ in range(3):
+    for _ in range(2):
         try:
-            time.sleep(1)
+            time.sleep(0.5)
             res = GoogleTranslator(source="en", target=target).translate(text)
             if res and res.strip():
                 return res
         except Exception:
-            time.sleep(2)
+            time.sleep(1)
     return text
 
 data = {
