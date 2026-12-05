@@ -3,25 +3,46 @@
   "en": {
     "scripture": "Today in the Word Daily Devotional",
     "body": [
-      "Please tap the link to read today's full passage at todayintheword.org/daily-devotional/"
+      "font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;",
+      "Resolve the theme before Quasar boots and put it on body, so the first",
+      "frame is not the wrong colour: a stored darkMode wins, otherwise",
+      "prefers-color-scheme. Rationale and history: docs/theme-flash.md.",
+      "var darkMode = stored ? JSON.parse(stored).settings?.darkMode : undefined;",
+      "if (darkMode === true || darkMode === false) {",
+      "// 'auto', null, undefined, or no stored user at all",
+      "|| window.matchMedia('(prefers-color-scheme: dark)').matches;"
     ],
-    "deeper": "",
-    "pray": ""
+    "deeper": "if (document.visibilityState === 'visible') evaluate();",
+    "pray": "})();</script><div id=\"q-notify\" data-v-app=\"\"></div></body></html>"
   },
   "zh-TW": {
     "scripture": "Today in the Word Daily Devotional",
     "body": [
-      "Please tap the link to read today's full passage at todayintheword.org/daily-devotional/"
+      "font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;",
+      "Resolve the theme before Quasar boots and put it on body, so the first",
+      "frame is not the wrong colour: a stored darkMode wins, otherwise",
+      "prefers-color-scheme. Rationale and history: docs/theme-flash.md.",
+      "var darkMode = stored ? JSON.parse(stored).settings?.darkMode : undefined;",
+      "if (darkMode === true || darkMode === false) {",
+      "// 'auto', null, undefined, or no stored user at all",
+      "|| window.matchMedia('(prefers-color-scheme: dark)').matches;"
     ],
-    "deeper": "",
-    "pray": ""
+    "deeper": "if (document.visibilityState === 'visible') evaluate();",
+    "pray": "})();</script><div id=\"q-notify\" data-v-app=\"\"></div></body></html>"
   },
   "zh-CN": {
     "scripture": "Today in the Word Daily Devotional",
     "body": [
-      "Please tap the link to read today's full passage at todayintheword.org/daily-devotional/"
+      "font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;",
+      "Resolve the theme before Quasar boots and put it on body, so the first",
+      "frame is not the wrong colour: a stored darkMode wins, otherwise",
+      "prefers-color-scheme. Rationale and history: docs/theme-flash.md.",
+      "var darkMode = stored ? JSON.parse(stored).settings?.darkMode : undefined;",
+      "if (darkMode === true || darkMode === false) {",
+      "// 'auto', null, undefined, or no stored user at all",
+      "|| window.matchMedia('(prefers-color-scheme: dark)').matches;"
     ],
-    "deeper": "",
-    "pray": ""
+    "deeper": "if (document.visibilityState === 'visible') evaluate();",
+    "pray": "})();</script><div id=\"q-notify\" data-v-app=\"\"></div></body></html>"
   }
 }
