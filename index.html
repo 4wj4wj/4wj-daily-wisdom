@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#2c3e50" />
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 60px; line-height: 1.75; }
-    header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    .lang-btns button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; cursor: pointer; }
+    header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
+    .lang-btns button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; cursor: pointer; font-size: 0.85rem; }
     .lang-btns button.active { background: #d97706; font-weight: bold; }
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
     .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -21,7 +21,8 @@
     .sub-box h4 { margin: 0 0 6px 0; color: #2c3e50; }
     .q-group { margin-bottom: 18px; }
     label { display: block; font-weight: bold; margin-bottom: 6px; color: #2c3e50; }
-    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; resize: vertical; }
+    textarea:focus { outline: none; border-color: #d97706; box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
     .btn { width: 100%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; }
     .lang-block { display: none; }
@@ -40,7 +41,11 @@
 </header>
 
 <div class="container">
-  <!-- 繁體中文完整解讀 -->
+
+  <!-- ==================== 每日更新區開始 ==================== -->
+  <div id="daily-meta-id" data-date="December 5, 2026" style="display:none;"></div>
+
+  <!-- 繁體中文 -->
   <div id="content-tw" class="card lang-block show">
     <div class="meta">December 5, 2026 | Today in the Word</div>
     <h2>路加福音 1:57–66 — 應許之子與順服的喜樂</h2>
@@ -50,7 +55,7 @@
     <a href="https://todayintheword.org" target="_blank" class="btn-link">前往 Today in the Word 官網閱讀原文 ↗</a>
   </div>
 
-  <!-- 簡體中文完整解讀 -->
+  <!-- 簡體中文 -->
   <div id="content-cn" class="card lang-block">
     <div class="meta">December 5, 2026 | Today in the Word</div>
     <h2>路加福音 1:57–66 — 应许之子与顺服的喜乐</h2>
@@ -60,7 +65,7 @@
     <a href="https://todayintheword.org" target="_blank" class="btn-link">前往 Today in the Word 官网阅读原文 ↗</a>
   </div>
 
-  <!-- 英文完整解讀 -->
+  <!-- 英文原文 -->
   <div id="content-en" class="card lang-block">
     <div class="meta">December 5, 2026 | Today in the Word</div>
     <h2>Luke 1:57–66 — Obedience and the Gift of a Child</h2>
@@ -69,6 +74,7 @@
     <p>On the day of circumcision, eight days after the birth, when it was time to name the boy, everyone naturally assumed he would be named after his father Zechariah. After waiting so long, why not? So they were completely surprised when first Elizabeth (v. 60), then Zechariah, writing on a wax tablet (v. 63), clearly stated that the baby’s name was John. They didn’t have any relatives by that name (v. 61) but were acting in obedience to the angel’s message (v. 13). Immediately Zechariah’s “mouth was opened and his tongue set free, and he began to speak, praising God” (v. 64).</p>
     <a href="https://todayintheword.org" target="_blank" class="btn-link">Read Today in the Word Online ↗</a>
   </div>
+  <!-- ==================== 每日更新區結束 ==================== -->
 
   <!-- 四個查經筆記區 -->
   <div class="card">
@@ -95,11 +101,17 @@
 </div>
 
 <script>
+  function getNoteKey() {
+    const dateTag = document.getElementById('daily-meta-id').getAttribute('data-date') || 'default';
+    return '4wj_notes_' + dateTag;
+  }
+
   function switchLang(lang) {
     document.querySelectorAll('.lang-block').forEach(el => el.classList.remove('show'));
     document.querySelectorAll('.lang-btns button').forEach(btn => btn.classList.remove('active'));
     document.getElementById('content-' + lang).classList.add('show');
     document.getElementById('btn-' + lang).classList.add('active');
+    localStorage.setItem('4wj_pref_lang', lang);
   }
 
   function save() {
@@ -109,12 +121,13 @@
       q3: document.getElementById('q3').value,
       q4: document.getElementById('q4').value
     };
-    localStorage.setItem('4wj_notes_20261205', JSON.stringify(data));
+    localStorage.setItem(getNoteKey(), JSON.stringify(data));
     document.getElementById('msg').innerText = '✓ 已自動儲存至您的手機';
   }
 
   function copyNotes() {
-    const text = '【4WJ Daily Wisdom 查經筆記】December 5, 2026\n\n' +
+    const dateTag = document.getElementById('daily-meta-id').getAttribute('data-date') || '';
+    const text = '【4WJ Daily Wisdom 查經筆記】' + dateTag + '\n\n' +
       '1. 這段經文中有什麼讓我產生共鳴？\n' + (document.getElementById('q1').value || '-') + '\n\n' +
       '2. 我在這段經文的哪裡看見耶穌？\n' + (document.getElementById('q2').value || '-') + '\n\n' +
       '3. 我願意去行祂要我做的事嗎？\n' + (document.getElementById('q3').value || '-') + '\n\n' +
@@ -124,12 +137,9 @@
   }
 
   window.onload = function() {
-    const saved = JSON.parse(localStorage.getItem('4wj_notes_20261205') || '{}');
+    const prefLang = localStorage.getItem('4wj_pref_lang');
+    if (prefLang && document.getElementById('btn-' + prefLang)) {
+      switchLang(prefLang);
+    }
+    const saved = JSON.parse(localStorage.getItem(getNoteKey()) || '{}');
     if (saved.q1) document.getElementById('q1').value = saved.q1;
-    if (saved.q2) document.getElementById('q2').value = saved.q2;
-    if (saved.q3) document.getElementById('q3').value = saved.q3;
-    if (saved.q4) document.getElementById('q4').value = saved.q4;
-  };
-</script>
-</body>
-</html>
