@@ -7,64 +7,97 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <meta name="theme-color" content="#2c3e50" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 60px; line-height: 1.75; }
-    header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    .lang-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 7px 12px; border-radius: 6px; margin-left: 4px; cursor: pointer; font-size: 0.9rem; }
-    .lang-btn.active { background: #d97706; font-weight: bold; }
-    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
-    .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .meta { color: #d97706; font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
-    h2 { font-size: 1.25rem; margin: 0 0 14px 0; color: #2c3e50; }
-    p { margin-bottom: 14px; }
-    .sub-box { background: #f1f5f9; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 16px; }
-    .sub-box h4 { margin: 0 0 6px 0; color: #2c3e50; }
-    .q-group { margin-bottom: 18px; }
-    label { display: block; font-weight: bold; margin-bottom: 6px; color: #2c3e50; }
-    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
-    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
-    .btn { flex: 1; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
-    .btn-save { background: #16a34a; }
-    .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; cursor: pointer; background: #fff; width: 100%; box-sizing: border-box; }
-    .history-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 0.92rem; white-space: pre-wrap; }
+    body { font-family: sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 50px; line-height: 1.7; }
+    header { background: #2c3e50; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    button.lbtn { background: #475569; border: none; color: #fff; padding: 6px 12px; border-radius: 5px; margin-left: 4px; cursor: pointer; }
+    button.lbtn.on { background: #d97706; font-weight: bold; }
+    .box { max-width: 650px; margin: 16px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .sub { background: #f1f5f9; border-left: 4px solid #d97706; padding: 10px 14px; margin-top: 14px; }
+    textarea { width: 100%; box-sizing: border-box; height: 80px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-top: 4px; font-size: 1rem; }
+    .savebtn { width: 48%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .copybtn { width: 48%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; }
   </style>
 </head>
 <body>
+
 <header>
   <h1>4WJ Daily Wisdom</h1>
   <div>
-    <button type="button" class="lang-btn" data-lang="en">EN</button>
-    <button type="button" class="lang-btn active" data-lang="tw">繁中</button>
-    <button type="button" class="lang-btn" data-lang="cn">简中</button>
+    <button class="lbtn" id="b-en" onclick="chg('en')">EN</button>
+    <button class="lbtn on" id="b-tw" onclick="chg('tw')">繁中</button>
+    <button class="lbtn" id="b-cn" onclick="chg('cn')">简中</button>
   </div>
 </header>
-<div class="container">
-  <div class="card">
-    <div class="meta" id="art-date"></div>
-    <h2 id="art-title"></h2>
-    <div id="art-body"></div>
-    <div class="sub-box"><h4 id="art-deeper-lbl"></h4><p id="art-deeper" style="margin:0;"></p></div>
-    <div class="sub-box"><h4 id="art-pray-lbl"></h4><p id="art-pray" style="margin:0;"></p></div>
-    <a href="https://todayintheword.org" target="_blank" class="btn-link">前往 Today in the Word 官網閱讀原文 ↗</a>
-  </div>
-  <div class="card">
-    <h3 style="margin-top:0; color:#2c3e50;">4WJ 每日查經筆記</h3>
-    <div class="q-group"><label>1. 這段經文中有什麼讓我產生共鳴？(What do I relate to in the passage?)</label><textarea id="q1" placeholder="在此寫下您的領受..."></textarea></div>
-    <div class="q-group"><label>2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus in the passage?)</label><textarea id="q2" placeholder="在此寫下您的領受..."></textarea></div>
-    <div class="q-group"><label>3. 我願意去行祂要我做的事嗎？(Will I do what He asks me to do?)</label><textarea id="q3" placeholder="在此寫下您的領受..."></textarea></div>
-    <div class="q-group"><label>4. 神把誰放在我心上，要我去祝福他？(Who is God putting on my heart to bless?)</label><textarea id="q4" placeholder="在此寫下您的領受..."></textarea></div>
-    <div class="btn-row">
-      <button type="button" class="btn btn-save" id="btn-save">儲存筆記 (Save)</button>
-      <button type="button" class="btn" id="btn-copy">複製分享 (Share)</button>
-    </div>
-    <div id="msg" style="text-align:center; font-weight:bold; font-size:0.95rem; margin-top:10px; min-height:22px;"></div>
-    <button type="button" class="btn-link" id="btn-hist">📖 查看我過去儲存的查經筆記</button>
-    <div id="history-box" style="display:none; margin-top:12px;"></div>
-  </div>
+
+<div class="box" id="c-tw">
+  <div style="color:#d97706;font-weight:bold;">December 6, 2026 | Today in the Word</div>
+  <h2 style="color:#2c3e50;">應驗預言的禮物（路加福音 1:67–79）</h2>
+  <p>在聖經中，先知會向神的子民傳遞信息，預告未來的事件。先知以賽亞曾宣告這大好信息：「在黑暗中行走的百姓看見了大光；住在死蔭之地的人有光照耀他們」（賽 9:2）。今天我們知道，耶穌作為「世界的光」，應驗了這個預言（約 8:12）。</p>
+  <p>應驗的預言是神在祂道成肉身的聖子在世期間，以及整部聖經歷史中所賜下的一份堅固信心的禮物。當撒迦利亞順服地為兒子起名叫約翰、並能再次開口說話時，他立刻被聖靈充滿，說出讚美與預言的話語（64, 67節）。</p>
+  <p>《撒迦利亞頌》的大部分內容，都在述說神對祂子民守約施慈愛的信實。主神立了約並信守應許（73節），拯救並救贖了祂的百姓（68節），也多次向他們施憐憫（72節）。撒迦利亞透過聖靈知道，時候已經到了：「在祂僕人大衛家中，為我們興起了拯救的角」（69節），基督要「叫我們既從仇敵手中被救出來，就可以終身在祂面前，坦然無懼地用聖潔、公義事奉祂」（74–75節）。</p>
+  <p>最後，撒迦利亞對剛出生的兒子說話，他要「行在主的前面，預備祂的道路」（76節）。在基督裡，「叫清晨的日光從高天臨到我們，要照亮坐在黑暗中死蔭裡的人，把我們的腳引到平安的路上」（78–79節）。</p>
+  <div class="sub"><b>深入思考 (Go Deeper)：</b>回顧已經應驗的預言如何能增添我們的信心？聖經中還有哪些預言仍在等候應驗？</div>
+  <div class="sub"><b>同心禱告 (Pray with Us)：</b>天父，我們何等感恩，因為你信守你的每一個應許。我們熱切期盼你的救贖計劃完全實現的那一天，屆時我們將在天上與你永遠同在。</div>
 </div>
-<script src="content.js"></script>
-<script src="app.js"></script>
+
+<div class="box" id="c-cn" style="display:none;">
+  <div style="color:#d97706;font-weight:bold;">December 6, 2026 | Today in the Word</div>
+  <h2 style="color:#2c3e50;">应验预言的礼物（路加福音 1:67–79）</h2>
+  <p>在圣经中，先知会向神的子民传递信息，预告未来的事件。先知以赛亚曾宣告这大好信息：“在黑暗中行走的百姓看见了大光；住在死荫之地的人有光照耀他们”（赛 9:2）。今天我们知道，耶稣作为“世界的光”，应验了这个预言（约 8:12）。</p>
+  <p>应验的预言是神在祂道成肉身的圣子在世期间，以及整部圣经历史中所赐下的一份坚固信心的礼物。当撒迦利亚顺服地为儿子起名叫约翰、并能再次开口说话时，他立刻被圣灵充满，说出赞美与预言的话语（64, 67节）。</p>
+  <p>《撒迦利亚颂》的大部分内容，都在述说神对祂子民守约施慈爱的信实。主神立了约并信守应许（73节），拯救并救赎了祂的百姓（68节），也多次向他们施怜悯（72节）。撒迦利亚透过圣灵知道，时候已经到了：“在祂仆人大卫家中，为我们兴起了拯救的角”（69节），基督要“叫我们既从仇敌手中被救出来，就可以终身在祂面前，坦然无惧地用圣洁、公义事奉祂”（74–75节）。</p>
+  <p>最后，撒迦利亚对自己刚出生的儿子说话，他要“行在主的前面，预备祂的道路”（76节）。在基督里，“叫清晨的日光从高天临到我们，要照亮坐在黑暗中死荫里的人，把我们的脚引到平安的路上”（78–79节）。</p>
+  <div class="sub"><b>深入思考 (Go Deeper)：</b>回顾已经应验的预言如何能增添我们的信心？圣经中还有哪些预言仍在等候应验？</div>
+  <div class="sub"><b>同心祷告 (Pray with Us)：</b>天父，我们何等感恩，因为你信守你的每一个应许。我们热切期盼你的救赎计划完全实现的那一天，届时我们将在天上与你永远同在。</div>
+</div>
+
+<div class="box" id="c-en" style="display:none;">
+  <div style="color:#d97706;font-weight:bold;">December 6, 2026 | Today in the Word</div>
+  <h2 style="color:#2c3e50;">Gift of Fulfilled Prophecy (Luke 1:67–79)</h2>
+  <p>In the Bible, prophets would bring news to God’s people, foretelling future events. The prophet Isaiah proclaimed this good news: “The people walking in darkness have seen a great light; on those living in the land of deep darkness a light has dawned” (Isa. 9:2). Today we know that Jesus fulfilled this prophecy as the Light of the World (John 8:12).</p>
+  <p>Fulfilled prophecy is a faith-boosting gift God gave throughout the earthly life of His incarnate Son, as well as elsewhere in biblical history. When Zechariah obediently named his son John and could speak again, he was immediately filled with the Holy Spirit and spoke words of praise and prophecy (vv. 64, 67).</p>
+  <p>Much of “Zechariah’s Song” speaks of God’s covenant faithfulness to His people. The Lord God had made and kept promises (v. 73), rescued and redeemed His people (v. 68), and shown mercy to them on numerous occasions (v. 72). Zechariah knew through the Holy Spirit that the time had now arrived: “He has raised up a horn of salvation for us” (v. 69). Christ would “enable us to serve him without fear in holiness and righteousness before him all our days” (vv. 74–75).</p>
+  <p>Finally, Zechariah addressed his own newborn son, who would “go on before the Lord to prepare the way for him” (v. 76). In Christ, “the rising sun will come to us from heaven to shine on those living in darkness and in the shadow of death, to guide our feet into the path of peace” (vv. 78–79).</p>
+  <div class="sub"><b>Go Deeper:</b> How does looking back at fulfilled prophecies increase our faith? What biblical prophecies are still waiting to be fulfilled?</div>
+  <div class="sub"><b>Pray with Us:</b> Father, we are so grateful that You keep every one of Your promises. We look forward to the day when Your plan of salvation is complete, and we will be in heaven with You forever.</div>
+</div>
+
+<div class="box">
+  <h3 style="margin-top:0;color:#2c3e50;">4WJ 每日查經筆記</h3>
+  <p><b>1. 這段經文中有什麼讓我產生共鳴？</b><textarea id="q1"></textarea></p>
+  <p><b>2. 我在這段經文的哪裡看見耶穌？</b><textarea id="q2"></textarea></p>
+  <p><b>3. 我願意去行祂要我做的事嗎？</b><textarea id="q3"></textarea></p>
+  <p><b>4. 神把誰放在我心上，要我去祝福他？</b><textarea id="q4"></textarea></p>
+  <div style="overflow:hidden;">
+    <button class="savebtn" onclick="sv()">儲存筆記</button>
+    <button class="copybtn" onclick="cp()">複製分享</button>
+  </div>
+  <div id="msg" style="text-align:center;color:#16a34a;font-weight:bold;margin-top:10px;"></div>
+</div>
+
+<script>
+function chg(l) {
+  document.getElementById('c-tw').style.display = l=='tw'?'block':'none';
+  document.getElementById('c-cn').style.display = l=='cn'?'block':'none';
+  document.getElementById('c-en').style.display = l=='en'?'block':'none';
+  document.getElementById('b-tw').className = l=='tw'?'lbtn on':'lbtn';
+  document.getElementById('b-cn').className = l=='cn'?'lbtn on':'lbtn';
+  document.getElementById('b-en').className = l=='en'?'lbtn on':'lbtn';
+}
+function sv() {
+  var d = {q1:q1.value, q2:q2.value, q3:q3.value, q4:q4.value};
+  localStorage.setItem('4wj_20261206', JSON.stringify(d));
+  msg.innerText = '✓ 已成功儲存至手機！';
+}
+function cp() {
+  var t = '【4WJ 查經筆記】\n1.共鳴：'+q1.value+'\n2.看見耶穌：'+q2.value+'\n3.順服行動：'+q3.value+'\n4.祝福對象：'+q4.value;
+  navigator.clipboard.writeText(t);
+  msg.innerText = '✓ 已複製筆記！';
+}
+var s = JSON.parse(localStorage.getItem('4wj_20261206')||'{}');
+if(s.q1) q1.value=s.q1; if(s.q2) q2.value=s.q2; if(s.q3) q3.value=s.q3; if(s.q4) q4.value=s.q4;
+</script>
 </body>
 </html>
