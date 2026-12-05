@@ -23,7 +23,8 @@
     .q-group { margin-bottom: 18px; }
     .q-label { display: block; font-weight: bold; margin-bottom: 6px; color: var(--primary); }
     textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; resize: vertical; }
-    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; text-align: center; display: inline-block; text-decoration: none; box-sizing: border-box; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid #cbd5e1; margin-top: 14px; font-size: 0.9rem; padding: 9px; }
     .status { text-align: center; font-size: 0.85rem; color: #16a34a; margin-top: 8px; height: 20px; }
   </style>
 </head>
@@ -40,17 +41,18 @@
 
 <div class="container">
   <div class="card">
-    <div class="meta" id="dev-date">載入中...</div>
+    <div class="meta" id="dev-date"></div>
     <h2 class="scripture" id="dev-scripture"></h2>
     <div class="content" id="dev-body"></div>
-    <div class="sub-box" id="box-deeper">
+    <div class="sub-box" id="box-deeper" style="display:none;">
       <h4 id="lbl-deeper">深入思考 (Go Deeper)</h4>
       <div id="dev-deeper"></div>
     </div>
-    <div class="sub-box" id="box-pray">
+    <div class="sub-box" id="box-pray" style="display:none;">
       <h4 id="lbl-pray">同心禱告 (Pray with Us)</h4>
       <div id="dev-pray"></div>
     </div>
+    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn btn-outline" id="btn-source">前往 Today in the Word 官網閱讀全文 ↗</a>
   </div>
 
   <div class="card">
@@ -78,7 +80,12 @@
 
 <script>
   let currentLang = localStorage.getItem('4wj_lang') || 'zh-TW';
-  let dailyData = {};
+  let dailyData = {
+    date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+    en: { scripture: "Today's Devotional", body: ["Loading today's devotional..."], deeper: "", pray: "" },
+    'zh-TW': { scripture: "今日靈修經文", body: ["正在同步今日靈修內容..."], deeper: "", pray: "" },
+    'zh-CN': { scripture: "今日灵修经文", body: ["正在同步今日灵修内容..."], deeper: "", pray: "" }
+  };
 
   const i18n = {
     'en': {
@@ -87,7 +94,8 @@
       q2: '2. Where can I see Jesus in the passage?',
       q3: '3. Will I do what He asks me to do?',
       q4: '4. Who is God putting on my heart to bless?',
-      placeholder: 'Write your notes here...', share: 'Copy / Share Notes', saved: '✓ Auto-saved to phone', copied: '✓ Copied!'
+      placeholder: 'Write your notes here...', share: 'Copy / Share Notes', saved: '✓ Auto-saved to phone', copied: '✓ Copied!',
+      source: 'Read Full Passage on Today in the Word ↗'
     },
     'zh-TW': {
       deeper: '深入思考 (Go Deeper)', pray: '同心禱告 (Pray with Us)', journal: '4WJ 每日查經筆記（自動儲存於手機）',
@@ -95,7 +103,8 @@
       q2: '2. 我在這段經文的哪裡看見耶穌？',
       q3: '3. 我願意去行祂要我做的事嗎？',
       q4: '4. 神把誰放在我心上，要我去祝福他？',
-      placeholder: '在此輸入您的靈修筆記...', share: '複製 / 分享今日筆記', saved: '✓ 已自動儲存至您的手機', copied: '✓ 已複製筆記！'
+      placeholder: '在此輸入您的靈修筆記...', share: '複製 / 分享今日筆記', saved: '✓ 已自動儲存至您的手機', copied: '✓ 已複製筆記！',
+      source: '前往 Today in the Word 官網閱讀全文 ↗'
     },
     'zh-CN': {
       deeper: '深入思考 (Go Deeper)', pray: '同心祷告 (Pray with Us)', journal: '4WJ 每日查经笔记（自动保存于手机）',
@@ -103,19 +112,27 @@
       q2: '2. 我在这段经文的哪里看见耶稣？',
       q3: '3. 我愿意去行祂要我做的事吗？',
       q4: '4. 神把谁放在我心上，要去祝福他？',
-      placeholder: '在此输入您的灵修笔记...', share: '复制 / 分享今日笔记', saved: '✓ 已自动保存至您的手机', copied: '✓ 已复制笔记！'
+      placeholder: '在此输入您的灵修笔记...', share: '复制 / 分享今日笔记', saved: '✓ 已自动保存至您的手机', copied: '✓ 已复制笔记！',
+      source: '前往 Today in the Word 官网阅读全文 ↗'
     }
   };
 
   async function init() {
-    try {
-      const res = await fetch('data.json?v=' + Date.now());
-      dailyData = await res.json();
-    } catch (e) {
-      document.getElementById('dev-date').innerText = '資料讀取中，請重新整理';
-    }
     render();
     loadNotes();
+    try {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch('data.json?v=' + Date.now(), { signal: controller.signal });
+      clearTimeout(id);
+      if (res.ok) {
+        dailyData = await res.json();
+        render();
+        loadNotes();
+      }
+    } catch (e) {
+      console.log('Using fallback data');
+    }
   }
 
   function setLang(lang) {
@@ -137,14 +154,29 @@
     document.getElementById('q3-label').innerText = t.q3;
     document.getElementById('q4-label').innerText = t.q4;
     document.getElementById('btn-share').innerText = t.share;
+    document.getElementById('btn-source').innerText = t.source;
     document.querySelectorAll('textarea').forEach(el => el.placeholder = t.placeholder);
 
     const content = dailyData[currentLang] || dailyData['en'] || {};
     document.getElementById('dev-date').innerText = dailyData.date || '';
     document.getElementById('dev-scripture').innerText = content.scripture || '';
     document.getElementById('dev-body').innerHTML = (content.body || []).map(p => `<p>${p}</p>`).join('');
-    document.getElementById('dev-deeper').innerText = content.deeper || '';
-    document.getElementById('dev-pray').innerText = content.pray || '';
+
+    const deeperBox = document.getElementById('box-deeper');
+    if (content.deeper) {
+      deeperBox.style.display = 'block';
+      document.getElementById('dev-deeper').innerText = content.deeper;
+    } else {
+      deeperBox.style.display = 'none';
+    }
+
+    const prayBox = document.getElementById('box-pray');
+    if (content.pray) {
+      prayBox.style.display = 'block';
+      document.getElementById('dev-pray').innerText = content.pray;
+    } else {
+      prayBox.style.display = 'none';
+    }
   }
 
   function getStorageKey() {
@@ -184,11 +216,3 @@
       navigator.share({ title: '4WJ Daily Wisdom', text: text });
     } else {
       navigator.clipboard.writeText(text);
-      document.getElementById('save-status').innerText = t.copied;
-    }
-  }
-
-  init();
-</script>
-</body>
-</html>
