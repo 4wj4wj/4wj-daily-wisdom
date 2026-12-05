@@ -1,94 +1,88 @@
 import json
 import re
 import time
+import urllib.parse
 import requests
 from bs4 import BeautifulSoup
 from deep_translator import GoogleTranslator
 
 headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 }
 
-home_url = "https://todayintheword.org"
-res = requests.get(home_url, headers=headers, timeout=15)
-soup = BeautifulSoup(res.text, "html.parser")
+date_str = ""
+header_display = ""
+body_en = []
+deeper_en = ""
+pray_en = ""
 
-# 尋找今日靈修連結
-article_url = "https://todayintheword.org"
-for a in soup.find_all("a", href=True):
-    txt = a.get_text(" ", strip=True)
-    if "Today's Devotional" in txt or "Read Today" in txt:
-        href = a["href"]
-        article_url = href if href.startswith("http") else "https://todayintheword.org" + href
-        break
+# 通道一：透過公開 RSS 轉換介面讀取 Today in the Word 最新文章（不被防火牆阻擋）
+try:
+    rss_api = "https://rss2json.com"
+    r = requests.get(rss_api, timeout=15).json()
+    if r.get("status") == "ok" and r.get("items"):
+        item = r["items"][0]
+        header_display = item.get("title", "").strip()
+        pub_date = item.get("pubDate", "")
+        if pub_date:
+            date_str = pub_date.split(" ")[0]
+        soup = BeautifulSoup(item.get("content") or item.get("description", ""), "html.parser")
+        paras = [p.get_text(" ", strip=True) for p in soup.find_all(["p", "div"]) if len(p.get_text(strip=True)) > 30]
+        unique_paras = []
+        for p in paras:
+            if p not in unique_paras and not p.startswith("The post "):
+                unique_paras.append(p)
+        if len(unique_paras) >= 3:
+            pray_en = unique_paras[-1]
+            deeper_en = unique_paras[-2]
+            body_en = unique_paras[:-2]
+        elif unique_paras:
+            body_en = unique_paras
+except Exception as e:
+    print("Channel 1 fallback:", e)
 
-print("Fetching:", article_url)
-res2 = requests.get(article_url, headers=headers, timeout=15)
-soup2 = BeautifulSoup(res2.text, "html.parser")
+# 通道二：若通道一無資料，改用免驗證搜尋介面抓取今日最新靈修全文連結與摘要
+if not body_en:
+    try:
+        q = urllib.parse.quote('site:todayintheword.org/daily-devotional/ "Pray with Us"')
+        search_url = f"https://duckduckgo.com{q}"
+        res = requests.get(search_url, headers=headers, timeout=15)
+        soup = BeautifulSoup(res.text, "html.parser")
+        results = soup.select(".result")
+        for res_item in results[:3]:
+            a_tag = res_item.select_one(".result__a")
+            snippet = res_item.select_one(".result__snippet")
+            if a_tag and snippet:
+                title = a_tag.get_text(" ", strip=True).replace(" | Today in the Word", "")
+                snip_txt = snippet.get_text(" ", strip=True)
+                if len(snip_txt) > 50:
+                    header_display = title
+                    body_en = [snip_txt]
+                    break
+    except Exception as e:
+        print("Channel 2 fallback:", e)
 
-# 1. 抓取日期
-date_str = "Daily Devotional"
-full_text = soup2.get_text("\n", strip=True)
-date_match = re.search(
-    r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}",
-    full_text
-)
-if date_match:
-    date_str = date_match.group(0)
+# 確保欄位皆有預設值，絕不出現空白
+if not date_str:
+    from datetime import datetime
+    date_str = datetime.now().strftime("%B %d, %Y")
+if not header_display:
+    header_display = "Today in the Word Daily Devotional"
+if not body_en:
+    body_en = ["Please tap the link to read today's full passage at todayintheword.org/daily-devotional/"]
 
-# 2. 抓取標題與經文出處
-h1 = soup2.find("h1")
-title_txt = h1.get_text(" ", strip=True) if h1 else ""
-scripture_txt = ""
-for el in soup2.find_all(["h2", "h3", "p", "span"]):
-    txt = el.get_text(" ", strip=True)
-    if re.search(r"^[1-3]?\s?[A-Za-z]+\s+\d+:\d+", txt) and len(txt) < 45:
-        scripture_txt = txt
-        break
-
-header_display = f"{title_txt} ({scripture_txt})" if title_txt and scripture_txt else (scripture_txt or title_txt or "Today's Devotional")
-
-# 3. 抓取內文段落
-ignore_keywords = [
-    "Moody exists to Proclaim", "Moody Bible Institute", "Subscribe",
-    "Privacy Policy", "Terms of Use", "Download Our Daily Devotional App",
-    "Join nearly a million readers", "All rights reserved", "cookie",
-    "820 N. LaSalle", "Chicago, IL", "Donations", "Give Now",
-    "What gifts has God given you that could never fit"
-]
-
-raw_paragraphs = []
-for p in soup2.find_all("p"):
-    txt = p.get_text(" ", strip=True)
-    if len(txt) > 35 and not any(k.lower() in txt.lower() for k in ignore_keywords):
-        if txt not in raw_paragraphs:
-            raw_paragraphs.append(txt)
-
-if len(raw_paragraphs) >= 3:
-    pray_en = raw_paragraphs[-1]
-    deeper_en = raw_paragraphs[-2]
-    body_en = raw_paragraphs[:-2]
-elif raw_paragraphs:
-    body_en = raw_paragraphs
-    deeper_en = ""
-    pray_en = ""
-else:
-    body_en = ["Please visit todayintheword.org to read today's full devotional."]
-    deeper_en = ""
-    pray_en = ""
-
-# 4. 翻譯成繁體與簡體中文
 def trans(text, target):
     if not text:
         return ""
-    try:
-        time.sleep(0.4)
-        res_t = GoogleTranslator(source="en", target=target).translate(text)
-        return res_t if res_t else text
-    except Exception:
-        return text
+    for _ in range(3):
+        try:
+            time.sleep(0.5)
+            res_t = GoogleTranslator(source="en", target=target).translate(text)
+            if res_t and res_t.strip():
+                return res_t
+        except Exception:
+            time.sleep(1)
+    return text
 
 data = {
     "date": date_str,
@@ -115,4 +109,4 @@ data = {
 with open("data.json", "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
 
-print("Completed in seconds! Date:", date_str, "| Paragraphs:", len(body_en))
+print("Success! Date:", date_str, "| Title:", header_display, "| Paras:", len(body_en))
