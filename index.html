@@ -9,8 +9,8 @@
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 60px; line-height: 1.75; }
     header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
-    .lang-btns button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; cursor: pointer; font-size: 0.85rem; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .lang-btns button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 7px 12px; border-radius: 6px; margin-left: 4px; cursor: pointer; font-size: 0.9rem; }
     .lang-btns button.active { background: #d97706; font-weight: bold; }
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
     .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
@@ -21,12 +21,9 @@
     .sub-box h4 { margin: 0 0 6px 0; color: #2c3e50; }
     .q-group { margin-bottom: 18px; }
     label { display: block; font-weight: bold; margin-bottom: 6px; color: #2c3e50; }
-    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; resize: vertical; }
-    textarea:focus { outline: none; border-color: #d97706; box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
+    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
     .btn { width: 100%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; }
-    .lang-block { display: none; }
-    .lang-block.show { display: block; }
   </style>
 </head>
 <body>
@@ -34,19 +31,16 @@
 <header>
   <h1>4WJ Daily Wisdom</h1>
   <div class="lang-btns">
-    <button onclick="switchLang('en')" id="btn-en">EN</button>
-    <button onclick="switchLang('tw')" id="btn-tw" class="active">繁中</button>
-    <button onclick="switchLang('cn')" id="btn-cn">简中</button>
+    <button type="button" id="btn-en" onclick="document.getElementById('content-en').style.display='block';document.getElementById('content-tw').style.display='none';document.getElementById('content-cn').style.display='none';this.className='active';document.getElementById('btn-tw').className='';document.getElementById('btn-cn').className='';">EN</button>
+    <button type="button" id="btn-tw" class="active" onclick="document.getElementById('content-en').style.display='none';document.getElementById('content-tw').style.display='block';document.getElementById('content-cn').style.display='none';this.className='active';document.getElementById('btn-en').className='';document.getElementById('btn-cn').className='';">繁中</button>
+    <button type="button" id="btn-cn" onclick="document.getElementById('content-en').style.display='none';document.getElementById('content-tw').style.display='none';document.getElementById('content-cn').style.display='block';this.className='active';document.getElementById('btn-en').className='';document.getElementById('btn-tw').className='';">简中</button>
   </div>
 </header>
 
 <div class="container">
 
-  <!-- ==================== 每日更新區開始 ==================== -->
-  <div id="daily-meta-id" data-date="December 6, 2026" style="display:none;"></div>
-
   <!-- 繁體中文 -->
-  <div id="content-tw" class="card lang-block show">
+  <div id="content-tw" class="card" style="display:block;">
     <div class="meta">December 6, 2026 | Today in the Word</div>
     <h2>應驗預言的禮物（路加福音 1:67–79）</h2>
     <p>在聖經中，先知會向神的子民傳遞信息，預告未來的事件。先知以賽亞曾宣告這大好信息：「在黑暗中行走的百姓看見了大光；住在死蔭之地的人有光照耀他們」（賽 9:2）。今天我們知道，耶穌作為「世界的光」，應驗了這個預言（約 8:12）。</p>
@@ -65,7 +59,7 @@
   </div>
 
   <!-- 簡體中文 -->
-  <div id="content-cn" class="card lang-block">
+  <div id="content-cn" class="card" style="display:none;">
     <div class="meta">December 6, 2026 | Today in the Word</div>
     <h2>应验预言的礼物（路加福音 1:67–79）</h2>
     <p>在圣经中，先知会向神的子民传递信息，预告未来的事件。先知以赛亚曾宣告这大好信息：“在黑暗中行走的百姓看见了大光；住在死荫之地的人有光照耀他们”（赛 9:2）。今天我们知道，耶稣作为“世界的光”，应验了这个预言（约 8:12）。</p>
@@ -84,7 +78,7 @@
   </div>
 
   <!-- 英文原文 -->
-  <div id="content-en" class="card lang-block">
+  <div id="content-en" class="card" style="display:none;">
     <div class="meta">December 6, 2026 | Today in the Word</div>
     <h2>Gift of Fulfilled Prophecy (Luke 1:67–79)</h2>
     <p>In the Bible, prophets would bring news to God’s people, foretelling future events. The prophet Isaiah proclaimed this good news: “The people walking in darkness have seen a great light; on those living in the land of deep darkness a light has dawned” (Isa. 9:2). Today we know that Jesus fulfilled this prophecy as the Light of the World (John 8:12).</p>
@@ -101,51 +95,23 @@
     </div>
     <a href="https://todayintheword.org" target="_blank" class="btn-link">Read Today in the Word Online ↗</a>
   </div>
-  <!-- ==================== 每日更新區結束 ==================== -->
 
   <!-- 四個查經筆記區 -->
   <div class="card">
     <h3 style="margin-top:0; color:#2c3e50;">4WJ 每日查經筆記（自動儲存於手機）</h3>
     <div class="q-group">
       <label>1. 這段經文中有什麼讓我產生共鳴？(What do I relate to in the passage?)</label>
-      <textarea id="q1" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q1" oninput="localStorage.setItem('4wj_20261206_q1', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
       <label>2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus in the passage?)</label>
-      <textarea id="q2" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q2" oninput="localStorage.setItem('4wj_20261206_q2', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
       <label>3. 我願意去行祂要我做的事嗎？(Will I do what He asks me to do?)</label>
-      <textarea id="q3" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q3" oninput="localStorage.setItem('4wj_20261206_q3', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
       <label>4. 神把誰放在我心上，要我去祝福他？(Who is God putting on my heart to bless?)</label>
-      <textarea id="q4" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q4" oninput="localStorage.setItem('4wj_20261206_q4', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
     </div>
-    <button class="btn" onclick="copyNotes()">複製 / 分享今日筆記</button>
-    <div id="msg" style="text-align:center; color:#16a34a; font-size:0.9rem; margin-top:8px;"></div>
-  </div>
-</div>
-
-<script>
-  function getNoteKey() {
-    const dateTag = document.getElementById('daily-meta-id').getAttribute('data-date') || 'default';
-    return '4wj_notes_' + dateTag;
-  }
-
-  function switchLang(lang) {
-    document.querySelectorAll('.lang-block').forEach(el => el.classList.remove('show'));
-    document.querySelectorAll('.lang-btns button').forEach(btn => btn.classList.remove('active'));
-    document.getElementById('content-' + lang).classList.add('show');
-    document.getElementById('btn-' + lang).classList.add('active');
-    localStorage.setItem('4wj_pref_lang', lang);
-  }
-
-  function save() {
-    const data = {
-      q1: document.getElementById('q1').value,
-      q2: document.getElementById('q2').value,
-      q3: document.getElementById('q3').value,
-      q4: document.getElementById('q4').value
-    };
-    localStorage.setItem(getNoteKey(), JSON.stringify(data));
