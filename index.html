@@ -8,27 +8,32 @@
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
   <style>
-    body { font-family: sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 50px; line-height: 1.75; }
-    header { background: #2c3e50; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    header h1 { margin: 0; font-size: 1.15rem; }
-    button.lbtn { background: #475569; border: none; color: #fff; padding: 6px 12px; border-radius: 5px; margin-left: 4px; cursor: pointer; }
+    body { font-family: sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 50px; line-height: 1.75; font-size: 16px; transition: font-size 0.2s; }
+    body.large-text { font-size: 21px; line-height: 1.85; }
+    header { background: #2c3e50; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .nav-btns { display: flex; align-items: center; gap: 4px; }
+    button.lbtn { background: #475569; border: none; color: #fff; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
     button.lbtn.on { background: #d97706; font-weight: bold; }
+    button.fbtn { background: #0f766e; border: 1px solid #5eead4; color: #fff; padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: bold; margin-right: 4px; }
+    button.fbtn.on { background: #14b8a6; color: #042f2e; }
     .box { max-width: 650px; margin: 16px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-    .scripture-box { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 6px; margin: 14px 0 18px 0; font-size: 0.96rem; }
-    .scripture-box h4 { margin: 0 0 8px 0; color: #92400e; font-size: 1rem; }
+    .scripture-box { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; padding: 14px 16px; border-radius: 6px; margin: 14px 0 18px 0; font-size: 0.96em; }
+    .scripture-box h4 { margin: 0 0 8px 0; color: #92400e; font-size: 1.05em; }
     .sub { background: #f1f5f9; border-left: 4px solid #d97706; padding: 10px 14px; margin-top: 14px; }
-    textarea { width: 100%; box-sizing: border-box; height: 80px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-top: 6px; font-size: 1rem; font-family: inherit; }
-    .savebtn { width: 48%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .copybtn { width: 48%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; }
-    .histbtn { width: 100%; background: #fff; color: #2c3e50; border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px; font-size: 0.95rem; cursor: pointer; margin-top: 14px; }
-    .hitem { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-top: 10px; font-size: 0.92rem; white-space: pre-wrap; }
+    textarea { width: 100%; box-sizing: border-box; height: 90px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin-top: 6px; font-size: 1em; font-family: inherit; }
+    .savebtn { width: 48%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1em; }
+    .copybtn { width: 48%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; font-size: 1em; }
+    .histbtn { width: 100%; background: #fff; color: #2c3e50; border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px; font-size: 0.95em; cursor: pointer; margin-top: 14px; }
+    .hitem { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; margin-top: 10px; font-size: 0.92em; white-space: pre-wrap; }
   </style>
 </head>
 <body>
 
 <header>
   <h1>4WJ Daily Wisdom</h1>
-  <div>
+  <div class="nav-btns">
+    <button type="button" class="fbtn" id="b-font" onclick="togFont()">A+ 大字</button>
     <button type="button" class="lbtn" id="b-en" onclick="chg('en')">EN</button>
     <button type="button" class="lbtn on" id="b-tw" onclick="chg('tw')">繁中</button>
     <button type="button" class="lbtn" id="b-cn" onclick="chg('cn')">简中</button>
@@ -97,11 +102,23 @@
 <script>
 var dt = 'December 6, 2026';
 var cur = 'tw';
+var isLarge = localStorage.getItem('4wj_large_font') === '1';
 var txt = {
-  tw: { jt:'4WJ 每日查經筆記', l1:'1. 這段經文中有什麼讓我產生共鳴？', l2:'2. 我在這段經文的哪裡看見耶穌？', l3:'3. 我願意去行祂要我做的事嗎？', l4:'4. 神把誰放在我心上，要我去祝福他？', sv:'儲存筆記', cp:'複製分享', hs:'📖 查看我過去的查經筆記', ok:'✓ 已儲存至歷史筆記，欄位已清空！', cpok:'✓ 已複製筆記！', nohist:'目前尚無歷史筆記。' },
-  cn: { jt:'4WJ 每日查经笔记', l1:'1. 这段经文中有什么让我产生共鸣？', l2:'2. 我在这段经文的哪里看见耶稣？', l3:'3. 我愿意去行祂要我做的事吗？', l4:'4. 神把谁放在我心上，要去祝福他？', sv:'保存笔记', cp:'复制分享', hs:'📖 查看我过去的查经笔记', ok:'✓ 已保存至历史笔记，栏位已清空！', cpok:'✓ 已复制笔记！', nohist:'目前尚无历史笔记。' },
-  en: { jt:'4WJ Daily Reflection Notes', l1:'1. What do I relate to in the passage?', l2:'2. Where can I see Jesus in the passage?', l3:'3. Will I do what He asks me to do?', l4:'4. Who is God putting on my heart to bless?', sv:'Save Notes', cp:'Copy / Share', hs:'📖 View Past Reflection Notes', ok:'✓ Saved to history & cleared!', cpok:'✓ Notes copied!', nohist:'No past notes yet.' }
+  tw: { jt:'4WJ 每日查經筆記', l1:'1. 這段經文中有什麼讓我產生共鳴？', l2:'2. 我在這段經文的哪裡看見耶穌？', l3:'3. 我願意去行祂要我做的事嗎？', l4:'4. 神把誰放在我心上，要我去祝福他？', sv:'儲存筆記', cp:'複製分享', hs:'📖 查看我過去的查經筆記', ok:'✓ 已儲存至歷史筆記，欄位已清空！', cpok:'✓ 已複製筆記！', nohist:'目前尚無歷史筆記。', fbtn: isLarge ? 'A- 標準' : 'A+ 大字' },
+  cn: { jt:'4WJ 每日查经笔记', l1:'1. 这段经文中有什么让我产生共鸣？', l2:'2. 我在这段经文的哪里看见耶稣？', l3:'3. 我愿意去行祂要我做的事吗？', l4:'4. 神把谁放在我心上，要去祝福他？', sv:'保存笔记', cp:'复制分享', hs:'📖 查看我过去的查经笔记', ok:'✓ 已保存至历史笔记，栏位已清空！', cpok:'✓ 已复制笔记！', nohist:'目前尚无历史笔记。', fbtn: isLarge ? 'A- 标准' : 'A+ 大字' },
+  en: { jt:'4WJ Daily Reflection Notes', l1:'1. What do I relate to in the passage?', l2:'2. Where can I see Jesus in the passage?', l3:'3. Will I do what He asks me to do?', l4:'4. Who is God putting on my heart to bless?', sv:'Save Notes', cp:'Copy / Share', hs:'📖 View Past Reflection Notes', ok:'✓ Saved to history & cleared!', cpok:'✓ Notes copied!', nohist:'No past notes yet.', fbtn: isLarge ? 'A- Normal' : 'A+ Large' }
 };
+function applyFont() {
+  document.body.className = isLarge ? 'large-text' : '';
+  var fb = document.getElementById('b-font');
+  fb.className = isLarge ? 'fbtn on' : 'fbtn';
+  fb.innerText = isLarge ? (cur=='en'?'A- Normal':(cur=='cn'?'A- 标准':'A- 標準')) : (cur=='en'?'A+ Large':'A+ 大字');
+}
+function togFont() {
+  isLarge = !isLarge;
+  localStorage.setItem('4wj_large_font', isLarge ? '1' : '0');
+  applyFont();
+}
 function chg(l) {
   cur = l;
   document.getElementById('c-tw').style.display = l=='tw'?'block':'none';
@@ -119,6 +136,7 @@ function chg(l) {
   document.getElementById('bsv').innerText = t.sv;
   document.getElementById('bcp').innerText = t.cp;
   document.getElementById('bhs').innerText = t.hs;
+  applyFont();
 }
 function sv() {
   var q1 = document.getElementById('q1');
@@ -155,6 +173,7 @@ function hs() {
   }
   box.style.display = 'block';
 }
+applyFont();
 </script>
 </body>
 </html>
