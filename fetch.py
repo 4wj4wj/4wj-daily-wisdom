@@ -16,32 +16,32 @@ with sync_playwright() as p:
     page.goto(base_url, wait_until="networkidle", timeout=60000)
     page.wait_for_timeout(3000)
 
-    # 尋找當日最新文章的專屬連結（通常包含 /issues/ 或日期路徑）
+    # 1. 尋找當日單篇靈修文的兩層子路徑 (例如 /daily-devotional/gifts-of-the-gospels/文章名稱/)
     article_url = None
-    links = page.locator("a").all()
-    for link in links:
+    for link in page.locator("a").all():
         href = link.get_attribute("href") or ""
-        txt = link.inner_text().strip()
-        if ("/issues/" in href or "/daily-devotional/" in href) and href != base_url and len(txt) > 3:
-            if not href.startswith("http"):
-                href = "https://www.todayintheword.org" + href
-            # 排除分類總覽頁，鎖定具體單篇靈修文
-            if href.count("/") >= 5:
-                article_url = href
+        if "/daily-devotional/" in href:
+            clean_href = href.split("?")[0].rstrip("/")
+            if not clean_href.startswith("http"):
+                clean_href = "https://www.todayintheword.org" + clean_href
+            # 網址分段數 >= 6 代表已進入具體單篇靈修文章，而非月份總覽頁
+            if len(clean_href.split("/")) >= 6:
+                article_url = clean_href + "/"
                 break
 
-    # 若找到具體單篇網址，跳轉進入該頁面讀取完整經文與內文
     if article_url:
-        print("Navigating to article:", article_url)
+        print("Found daily article URL:", article_url)
         page.goto(article_url, wait_until="networkidle", timeout=60000)
         page.wait_for_timeout(3000)
+    else:
+        print("Warning: Could not find sub-article URL, staying on base_url.")
 
     html = page.content()
     browser.close()
 
 soup = BeautifulSoup(html, "html.parser")
 
-# 1. 抓取日期
+# 2. 抓取日期
 date_str = "Daily Devotional"
 full_text = soup.get_text("\n", strip=True)
 date_match = re.search(
@@ -51,36 +51,35 @@ date_match = re.search(
 if date_match:
     date_str = date_match.group(0)
 
-# 2. 抓取經文出處或文章標題
-scripture = "Today's Scripture"
-for h in soup.find_all(["h1", "h2", "h3"]):
-    txt = h.get_text(" ", strip=True)
-    if re.search(r"\d+:\d+", txt):
-        scripture = txt
+# 3. 抓取文章標題與經文出處
+h1_el = soup.find("h1")
+title_txt = h1_el.get_text(" ", strip=True) if h1_el else ""
+scripture_txt = ""
+for el in soup.find_all(["h2", "h3", "p", "span"]):
+    txt = el.get_text(" ", strip=True)
+    if re.search(r"^[1-3]?\s?[A-Za-z]+\s+\d+:\d+", txt) and len(txt) < 50:
+        scripture_txt = txt
         break
-if scripture == "Today's Scripture":
-    h1 = soup.find("h1")
-    if h1:
-        scripture = h1.get_text(" ", strip=True)
 
-# 3. 精準過濾網站頁尾與廣告文字，只保留靈修內文
+header_display = f"{title_txt} ({scripture_txt})" if title_txt and scripture_txt else (scripture_txt or title_txt or "Today's Devotional")
+
+# 4. 精準過濾機構介紹與頁尾雜訊，擷取靈修文章段落
 ignore_keywords = [
-    "Moody Bible Institute", "Moody exists to Proclaim", "Subscribe",
+    "Moody exists to Proclaim", "Moody Bible Institute", "Subscribe",
     "Privacy Policy", "Terms of Use", "Download Our Daily Devotional App",
     "Join nearly a million readers", "All rights reserved", "cookie",
-    "820 N. LaSalle", "Chicago, IL", "Donations", "Give Now"
+    "820 N. LaSalle", "Chicago, IL", "Donations", "Give Now",
+    "What gifts has God given you that could never fit"
 ]
 
 raw_paragraphs = []
-# 優先從主要文章容器內抓取段落
-main_area = soup.find("article") or soup.find("main") or soup
-for p in main_area.find_all("p"):
+content_container = soup.find("article") or soup.find("main") or soup
+for p in content_container.find_all("p"):
     txt = p.get_text(" ", strip=True)
     if len(txt) > 35 and not any(k.lower() in txt.lower() for k in ignore_keywords):
         if txt not in raw_paragraphs:
             raw_paragraphs.append(txt)
 
-# 4. 分離內文、Go Deeper 與 Pray with Us
 if len(raw_paragraphs) >= 3:
     pray_en = raw_paragraphs[-1]
     deeper_en = raw_paragraphs[-2]
@@ -90,42 +89,42 @@ elif raw_paragraphs:
     deeper_en = ""
     pray_en = ""
 else:
-    body_en = ["Content is being updated. Please check back shortly or visit todayintheword.org."]
+    body_en = ["Unable to load today's full text automatically. Please check todayintheword.org."]
     deeper_en = ""
     pray_en = ""
 
-# 5. 強化三語翻譯函式（加入重試與清洗特殊引號，避免翻譯失敗）
+# 5. 三語翻譯功能（支援長段落切分與錯誤重試）
 def trans(text, target):
     if not text:
         return ""
     clean_text = text.replace("“", '"').replace("”", '"').replace("’", "'").replace("—", "-")
     for attempt in range(3):
         try:
-            time.sleep(0.5)
-            result = GoogleTranslator(source="en", target=target).translate(clean_text)
-            if result:
-                return result
+            time.sleep(0.6)
+            res = GoogleTranslator(source="en", target=target).translate(clean_text)
+            if res and res.strip():
+                return res
         except Exception as e:
-            print(f"Translation retry {attempt+1} error:", e)
-            time.sleep(1)
+            print(f"Translate retry {attempt+1} failed:", e)
+            time.sleep(1.5)
     return text
 
 data = {
     "date": date_str,
     "en": {
-        "scripture": scripture,
+        "scripture": header_display,
         "body": body_en,
         "deeper": deeper_en,
         "pray": pray_en
     },
     "zh-TW": {
-        "scripture": trans(scripture, "zh-TW"),
+        "scripture": trans(header_display, "zh-TW"),
         "body": [trans(p, "zh-TW") for p in body_en],
         "deeper": trans(deeper_en, "zh-TW"),
         "pray": trans(pray_en, "zh-TW")
     },
     "zh-CN": {
-        "scripture": trans(scripture, "zh-CN"),
+        "scripture": trans(header_display, "zh-CN"),
         "body": [trans(p, "zh-CN") for p in body_en],
         "deeper": trans(deeper_en, "zh-CN"),
         "pray": trans(pray_en, "zh-CN")
@@ -135,4 +134,4 @@ data = {
 with open("data.json", "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
 
-print("Done! Date:", date_str, "| Scripture:", scripture, "| Body count:", len(body_en))
+print("Updated successfully:", date_str, "|", header_display, "| Paragraphs:", len(body_en))
