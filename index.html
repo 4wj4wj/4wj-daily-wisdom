@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2c3e50" />
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 60px; line-height: 1.7; }
-    header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 60px; line-height: 1.75; }
+    header { background: #2c3e50; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     header h1 { margin: 0; font-size: 1.2rem; }
     .lang-btns button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; margin-left: 4px; cursor: pointer; }
     .lang-btns button.active { background: #d97706; font-weight: bold; }
@@ -16,11 +16,12 @@
     .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .meta { color: #d97706; font-weight: bold; font-size: 0.9rem; margin-bottom: 4px; }
     h2 { font-size: 1.25rem; margin: 0 0 14px 0; color: #2c3e50; }
+    p { margin-bottom: 14px; }
     .sub-box { background: #f1f5f9; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 16px; }
     .sub-box h4 { margin: 0 0 6px 0; color: #2c3e50; }
     .q-group { margin-bottom: 18px; }
     label { display: block; font-weight: bold; margin-bottom: 6px; color: #2c3e50; }
-    textarea { width: 100%; box-sizing: border-box; min-height: 80px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
     .btn { width: 100%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; }
     .lang-block { display: none; }
@@ -39,74 +40,53 @@
 </header>
 
 <div class="container">
-  <!-- 繁體中文內容區（預設直接顯示） -->
+  <!-- 繁體中文完整解讀 -->
   <div id="content-tw" class="card lang-block show">
-    <div class="meta">4WJ 每日靈修與查經</div>
-    <h2>路加福音 1:39–45 — 相信主話語的女子是有福的</h2>
-    <p>那時候，馬利亞起身，急忙往山地裡去，來到猶大的一座城；進了撒迦利亞的家，問以利沙伯安。以利沙伯一聽馬利亞問安，所懷的胎就在腹裡跳動。以利沙伯且被聖靈充滿，</p>
-    <p>高聲喊著說：「你在婦女中是有福的！你所懷的胎也是有福的！我主的母到我這裡來，這是從哪裡得的呢？因為你問安的聲音一入我耳，我腹裡的胎就歡喜跳動。這相信的女子是有福的！因為主對她所說的話都要應驗。」</p>
-    <div class="sub-box">
-      <h4>深入思考 (Go Deeper)</h4>
-      <p style="margin:0;">當你在等候神應許實現的過程中，與屬靈同伴的交通如何堅固了你的信心？</p>
-    </div>
-    <div class="sub-box">
-      <h4>同心禱告 (Pray with Us)</h4>
-      <p style="margin:0;">主啊，感謝你在我們生命中印證你的話語。求你賜給我們像馬利亞一樣單純的信心，完全信靠你的應許。阿們。</p>
-    </div>
-    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn-link">前往 Today in the Word 官網閱讀今日原文 ↗</a>
+    <div class="meta">December 5, 2026 | Today in the Word</div>
+    <h2>路加福音 1:57–66 — 應許之子與順服的喜樂</h2>
+    <p>在創世記第 18 章中，我們讀到三位天使般的訪客前來拜訪亞伯拉罕。亞伯拉罕認出他們來自神，便俯伏在地熱情接待。其中一位說：「到明年這時候，我必要回到你這裡；你的妻子撒拉必生一個兒子」（10節）。考慮到當時亞伯拉罕已經 100 歲，撒拉也 90 歲了，這真是令人難以置信的消息——事實上撒拉因疑惑而暗笑，但亞伯拉罕卻相信神早在許久之前所賜下的應許（創 12:1–3）。一年之內，以撒果然照著應許生給了亞伯拉罕和撒拉。</p>
+    <p>神在人年老時賜下孩子是一件極其美好的事，我們在新約撒迦利亞和以利沙伯的記載中再次看見這份恩典。聖經告訴我們，他們是一對義人夫婦（6節），也曾為求子迫切禱告（13節）。然而，神直到此刻才應允他們的禱告。從我們所處的歷史視角來看，我們知道這是因為神在祂的救贖計劃中，為他們預備了獨特的角色。當孩子誕生時，親朋好友都一同歡喜快樂（57–58節）。周圍的鄰里早已知道他們多年沒有孩子的憂傷，因此當神賜福給他們時，鄰居和親戚也一同分享了這份喜悅。</p>
+    <p>到了第八天行割禮、要給孩子起名的日子，眾人自然而然地以為他會照著父親的名字起名叫撒迦利亞。等候了這麼多年，這不是理所當然的嗎？因此，當以利沙伯首先明確表示（60節），隨後撒迦利亞也在寫字板上寫下（63節）這孩子的名字要叫「約翰」時，所有人都感到無比驚訝。他們的親族中並沒有人叫這個名字（61節），但他們選擇完全順服天使所傳達的信息（13節）。就在那一刻，撒迦利亞的「口立時開了，舌頭也舒展了，就說出話來，稱頌神」（64節）。</p>
+    <a href="https://todayintheword.org" target="_blank" class="btn-link">前往 Today in the Word 官網閱讀原文 ↗</a>
   </div>
 
-  <!-- 簡體中文內容區 -->
+  <!-- 簡體中文完整解讀 -->
   <div id="content-cn" class="card lang-block">
-    <div class="meta">4WJ 每日灵修与查经</div>
-    <h2>路加福音 1:39–45 — 相信主话语的女子是有福的</h2>
-    <p>那时候，马利亚起身，急忙往山地里去，来到犹大的一座城；进了撒迦利亚的家，问以利沙伯安。以利沙伯一听马利亚问安，所怀的胎就在腹里跳动。以利沙伯且被圣灵充满，</p>
-    <p>高声喊着说：“你在妇女中是有福的！你所怀的胎也是有福的！我主的母到我这里来，这是从哪里得的呢？因为你问安的声音一入我耳，我腹里的胎就欢喜跳动。这相信的女子是有福的！因为主对她所说的话都要应验。”</p>
-    <div class="sub-box">
-      <h4>深入思考 (Go Deeper)</h4>
-      <p style="margin:0;">当你在等候神应许实现的过程中，与属灵同伴的交通如何坚固了你的信心？</p>
-    </div>
-    <div class="sub-box">
-      <h4>同心祷告 (Pray with Us)</h4>
-      <p style="margin:0;">主啊，感谢你在我们生命中印证你的话语。求你赐给我们像马利亚一样单纯的信心，完全信靠你的应许。阿们。</p>
-    </div>
-    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn-link">前往 Today in the Word 官网阅读今日原文 ↗</a>
+    <div class="meta">December 5, 2026 | Today in the Word</div>
+    <h2>路加福音 1:57–66 — 应许之子与顺服的喜乐</h2>
+    <p>在创世记第 18 章中，我们读到三位天使般的访客前来拜访亚伯拉罕。亚伯拉罕认出他们来自神，便俯伏在地热情接待。其中一位说：“到明年这时候，我必要回到你这里；你的妻子撒拉必生一个儿子”（10节）。考虑到当时亚伯拉罕已经 100 岁，撒拉也 90 岁了，这真是令人难以置信的消息——事实上撒拉因疑惑而暗笑，但亚伯拉罕却相信神早在许久之前所赐下的应许（创 12:1–3）。一年之内，以撒果然照着应许生给了亚伯拉罕和撒拉。</p>
+    <p>神在人年老时赐下孩子是一件极其美好的事，我们在新约撒迦利亚和以利沙伯的记载中再次看见这份恩典。圣经告诉我们，他们是一对义人夫妇（6节），也曾为求子迫切祷告（13节）。然而，神直到此刻才应允他们的祷告。从我们所处的历史视角来看，我们知道这是因为神在祂的救赎计划中，为他们预备了独特的角色。当孩子诞生时，亲朋好友都一同欢喜快乐（57–58节）。周围的邻里早已知道他们多年没有孩子的忧伤，因此当神赐福给他们时，邻居和亲戚也一同分享了这份喜悦。</p>
+    <p>到了第八天行割礼、要给孩子起名的日子，众人自然而然地以为他会照着父亲的名字起名叫撒迦利亚。等候了这么多年，这不是理所当然的吗？因此，当以利沙伯首先明确表示（60节），随后撒迦利亚也在写字板上写下（63节）这孩子的名字要叫“约翰”时，所有人都感到无比惊讶。他们的亲族中并没有人叫这个名字（61节），但他们选择完全顺服天使所传达的信息（13节）。就在那一刻，撒迦利亚的“口立时开了，舌头也舒展了，就说出话来，称颂神”（64节）。</p>
+    <a href="https://todayintheword.org" target="_blank" class="btn-link">前往 Today in the Word 官网阅读原文 ↗</a>
   </div>
 
-  <!-- 英文內容區 -->
+  <!-- 英文完整解讀 -->
   <div id="content-en" class="card lang-block">
-    <div class="meta">4WJ Daily Devotional</div>
-    <h2>Luke 1:39–45 — Blessed Is She Who Believed</h2>
-    <p>At that time Mary got ready and hurried to a town in the hill country of Judea, where she entered Zechariah’s home and greeted Elizabeth. When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit.</p>
-    <p>In a loud voice she exclaimed: "Blessed are you among women, and blessed is the child you will bear! But why am I so favored, that the mother of my Lord should come to me? As soon as the sound of your greeting reached my ears, the baby in my womb leaped for joy. Blessed is she who has believed that the Lord would fulfill his promises to her!"</p>
-    <div class="sub-box">
-      <h4>Go Deeper</h4>
-      <p style="margin:0;">How does fellowship with other believers strengthen your faith when you are waiting for God to fulfill His promises?</p>
-    </div>
-    <div class="sub-box">
-      <h4>Pray with Us</h4>
-      <p style="margin:0;">Lord, thank You for confirming Your Word in our lives. Give us the faith of Mary to trust Your promises completely. Amen.</p>
-    </div>
-    <a href="https://www.todayintheword.org/daily-devotional/" target="_blank" class="btn-link">Read Today in the Word Online ↗</a>
+    <div class="meta">December 5, 2026 | Today in the Word</div>
+    <h2>Luke 1:57–66 — Obedience and the Gift of a Child</h2>
+    <p>In Genesis 18, we read that three angelic visitors paid a visit to Abraham. Recognizing their divine origin, he bowed low and welcomed them. One said, “I will surely return to you about this time next year, and Sarah your wife will have a son” (v. 10). Given that Abraham was 100 years old and Sarah 90, this was incredible news—and in fact Sarah laughed in doubt, though Abraham believed God’s promise, given long before (Gen. 12:1–3). Isaac would be born within a year to Abraham and Sarah.</p>
+    <p>God’s gift of a child in old age is a beautiful thing, as we see once again in the New Testament account of Zechariah and Elizabeth. The Bible tells us they were a righteous couple (v. 6) and had prayed for a child (v. 13). Nonetheless, God had not answered their prayer until now. From our vantage point in history, we know it’s because He had a special part for them to play in His plan. When the baby arrived, family and friends rejoiced (vv. 57–58). Their community would have known of their sorrow in being childless, and so when God blessed them their neighbors and relatives shared in the joy as well.</p>
+    <p>On the day of circumcision, eight days after the birth, when it was time to name the boy, everyone naturally assumed he would be named after his father Zechariah. After waiting so long, why not? So they were completely surprised when first Elizabeth (v. 60), then Zechariah, writing on a wax tablet (v. 63), clearly stated that the baby’s name was John. They didn’t have any relatives by that name (v. 61) but were acting in obedience to the angel’s message (v. 13). Immediately Zechariah’s “mouth was opened and his tongue set free, and he began to speak, praising God” (v. 64).</p>
+    <a href="https://todayintheword.org" target="_blank" class="btn-link">Read Today in the Word Online ↗</a>
   </div>
 
-  <!-- 四個查經筆記區（純 HTML 直接顯示，永不消失） -->
+  <!-- 四個查經筆記區 -->
   <div class="card">
     <h3 style="margin-top:0; color:#2c3e50;">4WJ 每日查經筆記（自動儲存於手機）</h3>
     <div class="q-group">
-      <label>1. 這段經文中有什麼讓我產生共鳴？(What do I relate to?)</label>
+      <label>1. 這段經文中有什麼讓我產生共鳴？(What do I relate to in the passage?)</label>
       <textarea id="q1" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label>2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus?)</label>
+      <label>2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus in the passage?)</label>
       <textarea id="q2" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label>3. 我願意去行祂要我做的事嗎？(Will I do what He asks?)</label>
+      <label>3. 我願意去行祂要我做的事嗎？(Will I do what He asks me to do?)</label>
       <textarea id="q3" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label>4. 神把誰放在我心上，要我去祝福他？(Who to bless?)</label>
+      <label>4. 神把誰放在我心上，要我去祝福他？(Who is God putting on my heart to bless?)</label>
       <textarea id="q4" oninput="save()" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <button class="btn" onclick="copyNotes()">複製 / 分享今日筆記</button>
@@ -129,12 +109,12 @@
       q3: document.getElementById('q3').value,
       q4: document.getElementById('q4').value
     };
-    localStorage.setItem('4wj_saved_notes', JSON.stringify(data));
+    localStorage.setItem('4wj_notes_20261205', JSON.stringify(data));
     document.getElementById('msg').innerText = '✓ 已自動儲存至您的手機';
   }
 
   function copyNotes() {
-    const text = '【4WJ Daily Wisdom 查經筆記】\n\n' +
+    const text = '【4WJ Daily Wisdom 查經筆記】December 5, 2026\n\n' +
       '1. 這段經文中有什麼讓我產生共鳴？\n' + (document.getElementById('q1').value || '-') + '\n\n' +
       '2. 我在這段經文的哪裡看見耶穌？\n' + (document.getElementById('q2').value || '-') + '\n\n' +
       '3. 我願意去行祂要我做的事嗎？\n' + (document.getElementById('q3').value || '-') + '\n\n' +
@@ -144,7 +124,7 @@
   }
 
   window.onload = function() {
-    const saved = JSON.parse(localStorage.getItem('4wj_saved_notes') || '{}');
+    const saved = JSON.parse(localStorage.getItem('4wj_notes_20261205') || '{}');
     if (saved.q1) document.getElementById('q1').value = saved.q1;
     if (saved.q2) document.getElementById('q2').value = saved.q2;
     if (saved.q3) document.getElementById('q3').value = saved.q3;
