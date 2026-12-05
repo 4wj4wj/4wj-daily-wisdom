@@ -37,9 +37,9 @@
 <header>
   <h1>4WJ Daily Wisdom</h1>
   <div class="lang-btns">
-    <button type="button" id="btn-en" onclick="setLang('en')">EN</button>
-    <button type="button" id="btn-tw" class="active" onclick="setLang('tw')">繁中</button>
-    <button type="button" id="btn-cn" onclick="setLang('cn')">简中</button>
+    <button type="button" id="btn-en" onclick="document.getElementById('content-en').style.display='block';document.getElementById('content-tw').style.display='none';document.getElementById('content-cn').style.display='none';this.className='active';document.getElementById('btn-tw').className='';document.getElementById('btn-cn').className='';">EN</button>
+    <button type="button" id="btn-tw" class="active" onclick="document.getElementById('content-en').style.display='none';document.getElementById('content-tw').style.display='block';document.getElementById('content-cn').style.display='none';this.className='active';document.getElementById('btn-en').className='';document.getElementById('btn-cn').className='';">繁中</button>
+    <button type="button" id="btn-cn" onclick="document.getElementById('content-en').style.display='none';document.getElementById('content-tw').style.display='none';document.getElementById('content-cn').style.display='block';this.className='active';document.getElementById('btn-en').className='';document.getElementById('btn-tw').className='';">简中</button>
   </div>
 </header>
 
@@ -122,20 +122,3 @@
       <textarea id="q3" oninput="saveNotes(false)" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
-      <label>4. 神把誰放在我心上，要我去祝福他？(Who is God putting on my heart to bless?)</label>
-      <textarea id="q4" oninput="saveNotes(false)" placeholder="在此寫下您的領受..."></textarea>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="btn btn-save" onclick="saveNotes(true)">儲存筆記 (Save)</button>
-      <button type="button" class="btn" onclick="copyNotes()">複製分享 (Share)</button>
-    </div>
-    <div id="msg" style="text-align:center; color:#16a34a; font-weight:bold; font-size:0.95rem; margin-top:10px; min-height:22px;"></div>
-
-    <button type="button" class="btn-link" onclick="toggleHistory()">📖 查看我過去儲存的查經筆記</button>
-    <div id="history-box" style="display:none; margin-top:12px;"></div>
-  </div>
-</div>
-
-<script>
-  function setLang(lang) {
-    document.getElementById('content-en').style.display = (lang === 'en') ? 'block' : 'none';
