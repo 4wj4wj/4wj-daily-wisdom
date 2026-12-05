@@ -9,13 +9,13 @@
   <link rel="icon" type="image/png" href="icon.png" />
   <style>
     body { font-family: sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding-bottom: 50px; line-height: 1.7; }
-    header { background: #2c3e50; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header { background: #2c3e50; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
     header h1 { margin: 0; font-size: 1.15rem; }
     button.lbtn { background: #475569; border: none; color: #fff; padding: 6px 12px; border-radius: 5px; margin-left: 4px; cursor: pointer; }
     button.lbtn.on { background: #d97706; font-weight: bold; }
     .box { max-width: 650px; margin: 16px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .sub { background: #f1f5f9; border-left: 4px solid #d97706; padding: 10px 14px; margin-top: 14px; }
-    textarea { width: 100%; box-sizing: border-box; height: 80px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-top: 4px; font-size: 1rem; }
+    textarea { width: 100%; box-sizing: border-box; height: 80px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; margin-top: 6px; font-size: 1rem; font-family: inherit; }
     .savebtn { width: 48%; background: #16a34a; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .copybtn { width: 48%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; float: right; }
   </style>
@@ -65,36 +65,45 @@
 </div>
 
 <div class="box">
-  <h3 style="margin-top:0;color:#2c3e50;">4WJ 每日查經筆記</h3>
-  <p><b>1. 這段經文中有什麼讓我產生共鳴？</b><textarea id="q1"></textarea></p>
-  <p><b>2. 我在這段經文的哪裡看見耶穌？</b><textarea id="q2"></textarea></p>
-  <p><b>3. 我願意去行祂要我做的事嗎？</b><textarea id="q3"></textarea></p>
-  <p><b>4. 神把誰放在我心上，要我去祝福他？</b><textarea id="q4"></textarea></p>
+  <h3 id="jt" style="margin-top:0;color:#2c3e50;">4WJ 每日查經筆記</h3>
+  <p><b id="l1">1. 這段經文中有什麼讓我產生共鳴？</b><textarea id="q1"></textarea></p>
+  <p><b id="l2">2. 我在這段經文的哪裡看見耶穌？</b><textarea id="q2"></textarea></p>
+  <p><b id="l3">3. 我願意去行祂要我做的事嗎？</b><textarea id="q3"></textarea></p>
+  <p><b id="l4">4. 神把誰放在我心上，要我去祝福他？</b><textarea id="q4"></textarea></p>
   <div style="overflow:hidden;">
-    <button class="savebtn" onclick="sv()">儲存筆記</button>
-    <button class="copybtn" onclick="cp()">複製分享</button>
+    <button class="savebtn" id="bsv" onclick="sv()">儲存筆記</button>
+    <button class="copybtn" id="bcp" onclick="cp()">複製分享</button>
   </div>
   <div id="msg" style="text-align:center;color:#16a34a;font-weight:bold;margin-top:10px;"></div>
 </div>
 
 <script>
+var cur = 'tw';
+var txt = {
+  tw: { jt:'4WJ 每日查經筆記', l1:'1. 這段經文中有什麼讓我產生共鳴？', l2:'2. 我在這段經文的哪裡看見耶穌？', l3:'3. 我願意去行祂要我做的事嗎？', l4:'4. 神把誰放在我心上，要我去祝福他？', sv:'儲存筆記', cp:'複製分享', ok:'✓ 已成功儲存至手機！', cpok:'✓ 已複製筆記！' },
+  cn: { jt:'4WJ 每日查经笔记', l1:'1. 这段经文中有什么让我产生共鸣？', l2:'2. 我在这段经文的哪里看见耶稣？', l3:'3. 我愿意去行祂要我做的事吗？', l4:'4. 神把谁放在我心上，要去祝福他？', sv:'保存笔记', cp:'复制分享', ok:'✓ 已成功保存至手机！', cpok:'✓ 已复制笔记！' },
+  en: { jt:'4WJ Daily Reflection Notes', l1:'1. What do I relate to in the passage?', l2:'2. Where can I see Jesus in the passage?', l3:'3. Will I do what He asks me to do?', l4:'4. Who is God putting on my heart to bless?', sv:'Save Notes', cp:'Copy / Share', ok:'✓ Saved to your phone!', cpok:'✓ Notes copied!' }
+};
 function chg(l) {
+  cur = l;
   document.getElementById('c-tw').style.display = l=='tw'?'block':'none';
   document.getElementById('c-cn').style.display = l=='cn'?'block':'none';
   document.getElementById('c-en').style.display = l=='en'?'block':'none';
   document.getElementById('b-tw').className = l=='tw'?'lbtn on':'lbtn';
   document.getElementById('b-cn').className = l=='cn'?'lbtn on':'lbtn';
   document.getElementById('b-en').className = l=='en'?'lbtn on':'lbtn';
+  var t = txt[l];
+  jt.innerText=t.jt; l1.innerText=t.l1; l2.innerText=t.l2; l3.innerText=t.l3; l4.innerText=t.l4; bsv.innerText=t.sv; bcp.innerText=t.cp;
 }
 function sv() {
-  var d = {q1:q1.value, q2:q2.value, q3:q3.value, q4:q4.value};
-  localStorage.setItem('4wj_20261206', JSON.stringify(d));
-  msg.innerText = '✓ 已成功儲存至手機！';
+  localStorage.setItem('4wj_20261206', JSON.stringify({q1:q1.value, q2:q2.value, q3:q3.value, q4:q4.value}));
+  msg.innerText = txt[cur].ok;
 }
 function cp() {
-  var t = '【4WJ 查經筆記】\n1.共鳴：'+q1.value+'\n2.看見耶穌：'+q2.value+'\n3.順服行動：'+q3.value+'\n4.祝福對象：'+q4.value;
-  navigator.clipboard.writeText(t);
-  msg.innerText = '✓ 已複製筆記！';
+  var t = txt[cur];
+  var out = '【4WJ Daily Wisdom】December 6, 2026\n\n'+t.l1+'\n'+q1.value+'\n\n'+t.l2+'\n'+q2.value+'\n\n'+t.l3+'\n'+q3.value+'\n\n'+t.l4+'\n'+q4.value;
+  navigator.clipboard.writeText(out);
+  msg.innerText = t.cpok;
 }
 var s = JSON.parse(localStorage.getItem('4wj_20261206')||'{}');
 if(s.q1) q1.value=s.q1; if(s.q2) q2.value=s.q2; if(s.q3) q3.value=s.q3; if(s.q4) q4.value=s.q4;
