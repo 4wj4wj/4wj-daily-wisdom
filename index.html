@@ -24,8 +24,12 @@
     .q-group { margin-bottom: 18px; }
     label { display: block; font-weight: bold; margin-bottom: 6px; color: #2c3e50; }
     textarea { width: 100%; box-sizing: border-box; min-height: 85px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 1rem; font-family: inherit; }
-    .btn { width: 100%; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; }
+    textarea:focus { outline: none; border-color: #d97706; box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    .btn { flex: 1; background: #d97706; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    .btn-save { background: #16a34a; }
+    .btn-link { display: block; text-align: center; border: 1px solid #cbd5e1; color: #2c3e50; text-decoration: none; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 0.9rem; cursor: pointer; background: #fff; width: 100%; box-sizing: border-box; }
+    .history-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 0.92rem; white-space: pre-wrap; }
   </style>
 </head>
 <body>
@@ -33,13 +37,16 @@
 <header>
   <h1>4WJ Daily Wisdom</h1>
   <div class="lang-btns">
-    <button type="button" id="btn-en" onclick="document.getElementById('content-en').style.display='block';document.getElementById('content-tw').style.display='none';document.getElementById('content-cn').style.display='none';this.className='active';document.getElementById('btn-tw').className='';document.getElementById('btn-cn').className='';">EN</button>
-    <button type="button" id="btn-tw" class="active" onclick="document.getElementById('content-en').style.display='none';document.getElementById('content-tw').style.display='block';document.getElementById('content-cn').style.display='none';this.className='active';document.getElementById('btn-en').className='';document.getElementById('btn-cn').className='';">繁中</button>
-    <button type="button" id="btn-cn" onclick="document.getElementById('content-en').style.display='none';document.getElementById('content-tw').style.display='none';document.getElementById('content-cn').style.display='block';this.className='active';document.getElementById('btn-en').className='';document.getElementById('btn-tw').className='';">简中</button>
+    <button type="button" id="btn-en" onclick="setLang('en')">EN</button>
+    <button type="button" id="btn-tw" class="active" onclick="setLang('tw')">繁中</button>
+    <button type="button" id="btn-cn" onclick="setLang('cn')">简中</button>
   </div>
 </header>
 
 <div class="container">
+
+  <!-- ==================== 每日更新區開始 ==================== -->
+  <div id="daily-info" data-date="December 6, 2026" style="display:none;"></div>
 
   <!-- 繁體中文 -->
   <div id="content-tw" class="card" style="display:block;">
@@ -97,23 +104,38 @@
     </div>
     <a href="https://todayintheword.org" target="_blank" class="btn-link">Read Today in the Word Online ↗</a>
   </div>
+  <!-- ==================== 每日更新區結束 ==================== -->
 
   <!-- 四個查經筆記區 -->
   <div class="card">
-    <h3 style="margin-top:0; color:#2c3e50;">4WJ 每日查經筆記（自動儲存於手機）</h3>
+    <h3 style="margin-top:0; color:#2c3e50;">4WJ 每日查經筆記</h3>
     <div class="q-group">
       <label>1. 這段經文中有什麼讓我產生共鳴？(What do I relate to in the passage?)</label>
-      <textarea id="q1" oninput="localStorage.setItem('4wj_20261206_q1', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q1" oninput="saveNotes(false)" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
       <label>2. 我在這段經文的哪裡看見耶穌？(Where can I see Jesus in the passage?)</label>
-      <textarea id="q2" oninput="localStorage.setItem('4wj_20261206_q2', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q2" oninput="saveNotes(false)" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
       <label>3. 我願意去行祂要我做的事嗎？(Will I do what He asks me to do?)</label>
-      <textarea id="q3" oninput="localStorage.setItem('4wj_20261206_q3', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q3" oninput="saveNotes(false)" placeholder="在此寫下您的領受..."></textarea>
     </div>
     <div class="q-group">
       <label>4. 神把誰放在我心上，要我去祝福他？(Who is God putting on my heart to bless?)</label>
-      <textarea id="q4" oninput="localStorage.setItem('4wj_20261206_q4', this.value);document.getElementById('msg').innerText='✓ 已自動儲存至您的手機';" placeholder="在此寫下您的領受..."></textarea>
+      <textarea id="q4" oninput="saveNotes(false)" placeholder="在此寫下您的領受..."></textarea>
     </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-save" onclick="saveNotes(true)">儲存筆記 (Save)</button>
+      <button type="button" class="btn" onclick="copyNotes()">複製分享 (Share)</button>
+    </div>
+    <div id="msg" style="text-align:center; color:#16a34a; font-weight:bold; font-size:0.95rem; margin-top:10px; min-height:22px;"></div>
+
+    <button type="button" class="btn-link" onclick="toggleHistory()">📖 查看我過去儲存的查經筆記</button>
+    <div id="history-box" style="display:none; margin-top:12px;"></div>
+  </div>
+</div>
+
+<script>
+  function setLang(lang) {
+    document.getElementById('content-en').style.display = (lang === 'en') ? 'block' : 'none';
